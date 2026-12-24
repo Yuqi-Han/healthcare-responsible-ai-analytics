@@ -1,0 +1,6 @@
+control,rule,owner
+Target,"Future six-month paid total at least $15,000",Analytics
+Capacity,450 reviews per split,Operations
+Exclusions,No identity or audit fields as model inputs,Privacy
+Escalation,Any breached review gate holds the simulation,Model risk
+Use,"No eligibility, coverage or care decisions",Governance

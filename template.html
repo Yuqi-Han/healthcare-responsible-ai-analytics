@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Review · Responsible AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#152c49;font:15px/1.5 system-ui,sans-serif}header,.row,.controls,.trail{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{background:#172437;color:white;padding:16px 4%}header b{display:flex;align-items:center;gap:13px;font-size:19px}header a{color:#9eead8}a,button{color:#075b80;font-weight:650;text-decoration:none}button,select,input,.file{padding:9px 13px;border:1px solid #cedbe6;border-radius:8px;background:white;font:inherit;color:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover,.file:hover{background:#def4ef}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:218px minmax(0,1fr)}nav{max-height:100vh;overflow:auto;position:sticky;top:0;background:white;padding:20px 10px}nav button{display:flex;gap:13px;width:100%;font-size:14px;text-align:left;border:0;padding:9px 12px;color:#415975}nav span{color:#71839a;font-size:12px}nav button.on,.primary{background:#005e69;color:white}.on span{color:#a0f4db}.primary:hover{background:#19415a}section{padding:26px 4%;min-width:0;max-width:1600px;width:100%;margin:auto;margin-top:0}article{background:white;border:1px solid #dfe7f0;border-radius:15px;padding:21px;margin:0 0 16px;min-width:0}small,.label{letter-spacing:1.35px;text-transform:uppercase;font-size:11px;font-weight:750;color:#536a83}nav small{display:block;margin:14px 12px 6px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1px}h2{font-size:19px}p,footer{color:#556b83}footer{font-size:13px;margin-top:24px}.tiles,.pair,.files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.pair{grid-template-columns:1.4fr 1fr}.pair article{margin:0}.tiles button{text-align:left;padding:18px;border-radius:14px;border-color:#dde6ef}.tiles strong{display:block;font-size:31px;letter-spacing:-1px}.tiles em{font:13px system-ui;color:#5d7388}.hero{background:#143650;color:white;border:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.hero p,.hero small{color:#c6e2ea}.hero button{background:#9fefda;color:#10364c;border:0}.pill{font-size:12px;color:#14695f;background:#dcf5ee;padding:5px 10px;border-radius:20px;font-weight:650}.warn{color:#974115;background:#ffedde}.bars{display:grid;grid-template-columns:minmax(80px,auto) 1fr auto;align-items:center;gap:13px;font-size:13px}.meter{background:#edf2f7;border-radius:8px}.meter div{height:11px;border-radius:8px;background:#397baa}.meter .green{background:#109584}.meter .orange{background:#ec9164}.controls,.trail{justify-content:flex-start;margin:12px 0}.scroll{overflow:auto;max-height:535px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{padding:10px;text-align:left;border-bottom:1px solid #e1e8f0}th{position:sticky;top:0;background:#eaf0f8;text-transform:capitalize}td button{border:0;padding:0;color:#066789;text-decoration:underline}tr:hover{background:#f6fbfd}.files{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}.file small{display:block}dialog{border:0;border-radius:16px;width:min(850px,95%);color:inherit}dialog::backdrop{background:#0a243990}label{font-size:13px}input,select{display:block}#sub{margin-bottom:20px}svg{max-width:100%}
+@media(max-width:970px){main{display:block}nav{position:static;display:flex;overflow:auto;padding:7px}nav small{display:none}nav button{width:auto;white-space:nowrap}.pair{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){article,.tiles button{padding:12px}.tiles,.pair{gap:8px}.tiles strong{font-size:26px}header b{font-size:16px}.bars{gap:7px;font-size:12px}section{padding-top:15px}.controls button{font-size:13px}small{letter-spacing:.65px}}
+article{box-shadow:0 3px 13px #13274705}header{padding:14px 3%}header b:after{content:'MODEL GOVERNANCE';font-size:10px;letter-spacing:2px;color:#adc5d9}.pair{grid-template-columns:1.3fr 1fr}.hero{background:#163149}.hero h2{font-size:25px;letter-spacing:-.6px}.hero button{background:#f6cf87;color:#19314c}.hero button:hover{background:#ffdda7}.meter{overflow:hidden}.meter .orange{background:#ca6233}.meter div{background:#237e8a}.pill.warn{background:#ffead4}.chart{width:100%;display:block;max-height:280px}.tile-note{font-size:12px}.barrow{display:grid;grid-template-columns:90px 1fr 50px;gap:10px;align-items:center;margin:16px 0;font-size:14px}.track{position:relative;background:#e6eef1;border-radius:5px}.track div{height:24px;border-radius:5px;background:#11847d}.track i{position:absolute;top:-6px;height:36px;width:2px;background:#122b40}.delta{font-size:28px;letter-spacing:-1px;font-weight:700}.tip{padding:12px;border-left:3px solid #ca6233;background:#fff7ef;color:#744122}.range{width:min(500px,95%);accent-color:#00727a}td button{white-space:nowrap}.badge{background:#ddf6ea;padding:5px 10px;border-radius:12px}.tagline{font-size:12px;letter-spacing:1px}.files a{overflow-wrap:anywhere}.files small{margin-top:6px}select{min-width:100px}h3{margin-top:14px}label{max-width:100%}@media(max-width:980px){.pair{grid-template-columns:1fr}header b:after{display:none}}@media(max-width:600px){.barrow{grid-template-columns:60px 1fr 40px}.tiles strong{font-size:23px}.hero h2{font-size:21px}}
+</style>
+<header><b><svg width="36" height="30" viewBox="0 0 36 30"><path d="M2 25V13M12 25V5M22 25V17M32 25V1" stroke="#8cdacc" stroke-width="4"/><circle cx="22" cy="9" r="3" fill="#f6cf87"/></svg>Signal Review</b><a href="https://github.com/Yuqi-Han/healthcare-responsible-ai-analytics">GitHub ↗</a></header>
+<main><nav aria-label="Views"></nav><section><div class="row"><small>Responsible AI &nbsp; / &nbsp; Study 08</small><span class="pill">Synthetic · Read only</span></div><h1></h1><p id="sub"></p><div id="view"></div><footer>Yuqi Han · Independent portfolio study · Simulated costs only. No clinical, eligibility or coverage decisions.</footer></section></main>
+<dialog><div class="row"><h2>Record evidence</h2><button onclick="modal.close()">Close ×</button></div><div id="details"></div></dialog>
+<script>
+const D=__DATA__,$=s=>document.querySelector(s),v=$('#view'),modal=$('dialog'),T=D.models.find(r=>r.split==='Test'&&r.model==='Calibrated'),M=D.models.find(r=>r.split==='Monitor'&&r.model==='Calibrated')
+function btn(label,action,cls=''){return '<button class="'+cls+'" onclick="'+action+'">'+label+'</button>'}
+function jump(label,i){return btn(label,'go('+i+')')}
+const show=x=>x===null||x===''?'—':x;
+
+function cell(k,x){
+ if(k==='member')return btn(x,"detail('"+x+"')")
+ if(k==='status')return '<span class="pill '+(['Hold','Investigate','Open'].includes(x)?'warn':'')+'">'+x+'</span>'
+ return show(x)
+}
+function table(rows,cols){
+ if(!rows.length)return '<p>No records in this selection.</p>'
+ const keys=cols||Object.keys(rows[0]);return '<div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+k.replaceAll('_',' ')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td>'+cell(k,r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+}
+function download(rows){
+ const csv=[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='selection.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function grid(rows,filter,cols){
+ const panel=$('#panel');panel.innerHTML='<div class="controls"><label>Search<input type="search" id="q"></label>'+(filter?'<label>'+filter+'<select id="filter"><option value="">All</option>'+[...new Set(rows.map(r=>r[filter]))].sort().map(x=>'<option>'+x+'</option>').join('')+'</select></label>':'')+'<button id="export">Export matches ↓</button></div><div class="row"><p id="count"></p><div><button id="prev">← Back</button> <button id="next">Next →</button></div></div><div id="result"></div>';
+ let at=0;function update(){
+ const found=rows.filter(r=>Object.values(r).join(' ').toLowerCase().includes($('#q').value.toLowerCase().trim())&&(!filter||!$('#filter').value||String(r[filter])===$('#filter').value));
+ $('#result').innerHTML=table(found.slice(at,at+30),cols);$('#count').textContent=found.length+' results · page '+(1+at/30);$('#prev').disabled=!at;$('#next').disabled=at+30>=found.length;$('#export').disabled=!found.length;$('#export').onclick=()=>download(found)
+ }
+ panel.oninput=()=>{at=0;update()};$('#prev').onclick=()=>{at-=30;update()};$('#next').onclick=()=>{at+=30;update()};update()
+}
+const tiles=items=>'<div class="tiles">'+items.map(([k,x,n,i])=>jump('<small>'+k+'</small><strong>'+x+'</strong><em>'+n+'</em>',i)).join('')+'</div>';
+const bars=items=>'<div class="bars">'+items.map(([k,x,c])=>'<span>'+k+'</span><div class="meter"><div class="'+c+'" style="width:'+x+'%"></div></div><b>'+x+'%</b>').join('')+'</div>';
+const pages=[
+['Overview','High-cost member prediction','Can a fixed review team keep up when cost patterns change? Compare two independent cohorts of 3,000 synthetic members each.'],
+['Model card','Intended use and limits','Estimate whether six months of simulated paid amounts reach $15,000. Cost is influenced by access and pricing. It cannot measure clinical need.'],
+['Timeline','Temporal validation','Each prediction uses the preceding calendar year. The outcome window runs from January to June. Members never cross partitions.'],
+['Feature contract','Leakage controls','Ten prior-use inputs. Identifiers, demographic audit groups and future outcomes stay outside the estimator.'],
+['Exploration','Feature distributions','Paid amounts are simulated US dollars. Zero counts include months without observed use.'],
+['Feed quality','Pharmacy completeness','Missing months contribute zero fills and a separate missingness counter. A recording gap can look like reduced use.'],
+['Tuning','Parameter selection','Two settings per family. Average precision on Tune selects each family setting. The final two cohorts do not influence fitting.'],
+['Benchmarks','Held-out benchmarks','Calibrated is a sigmoid transformation of XGBoost. Cutoffs are set separately on Calibrate to flag at most 15% there.'],
+['Precision & recall','Precision and recall','Select a cohort and method. The plot samples 21 thresholds. Reported PR-AUC uses the full curve.'],
+['Calibration','Calibration review','A point above the diagonal means more observed events than predicted. Compare raw and recalibrated XGBoost.'],
+['Threshold lab','Capacity simulator','Change the score cutoff to preview workload and missed outcomes. The published gates keep the frozen rule.'],
+['Lift','Ranking and lift','Fixed top fractions differ from a fixed probability cutoff. Ties use the synthetic key.'],
+['Subgroups','Error rates by group','These simulated group labels are audit fields. Compare recall and its 95% Wilson interval alongside support.'],
+['Gaps','Disparity review','Maximum minus minimum within each grouping, in percentage points. These are screening signals only.'],
+['Global SHAP','Model drivers','Mean absolute TreeSHAP contributions in raw XGBoost log odds. Importance measures association, not causation.'],
+['Local SHAP','Explain a score','Choose a synthetic case. Bars explain the raw XGBoost margin. The calibrated probability uses a separate sigmoid.'],
+['Errors','False alarms and misses','Calibrated XGBoost at its locked cutoff. TP and FN together account for all actual high-cost members.'],
+['Cases','Synthetic score explorer','Select an ID to open the model comparison. Detailed SHAP evidence is available for the 96 selected examples.'],
+['Drift','Distribution shift','Population stability index uses test quantile bins and a 0.5 count correction. A score-only check misses some feature changes.'],
+['Review gates','Responsible AI review','A breach holds the model scenario for investigation. These checks do not block publishing the educational report.'],
+['Action register','Open investigations','Owners and remediation steps are illustrative. No external tickets are created.'],
+['Operations','Review workload','The simulation has 450 review slots per cohort. Six reviews per hour and $8 each are planning assumptions.'],
+['BI controls','Reconciled totals','Compare SQLite totals by market with the workbook and BI export. Every row in bi.csv is one synthetic member.'],
+['Downloads','Evidence center','Complete snapshots for reproducibility. Use Export matches on individual pages for filtered subsets.']]
+const panel='<article id="panel"></article>',block=(name,rows,cols)=>'<article><h2>'+name+'</h2>'+table(rows,cols)+'</article>'
+function detail(key){
+ const r=D.cases.find(r=>r.member===key),x=D.explanations.filter(z=>z.member===key)
+ $('#details').innerHTML='<h2>'+key+'</h2>'+table(Object.entries(r).map(([field,value])=>({field,value})))+(x.length?btn('See SHAP evidence',"explain('"+key+"')"):'<p>Outside the explanation sample.</p>')
+ if(!modal.open)modal.showModal()
+}
+function overview(){
+ v.innerHTML=tiles([['Test PR-AUC',T.pr_auc.toFixed(3),'Calibrated XGBoost',7],['Monitor recall',M.recall.toFixed(1)+'%',M.fn+' missed events',16],['Review overflow',M.selected-450,'Above 450 available slots',21],['Open findings',D.actions.length,'Across both cohorts',20]])+
+ '<div class="pair"><article><div class="row"><h2>Review demand</h2><span class="pill warn">Over capacity</span></div><p>Same cutoff · '+(T.threshold*100).toFixed(2)+'% predicted probability</p>'+[T,M].map(r=>'<div class="barrow"><b>'+r.split+'</b><div class="track"><i style="left:64.286%"></i><div style="width:'+r.selected/7+'%;background:'+(r.selected>450?'#cf6d40':'#11847d')+'"></div></div><b>'+r.selected+'</b></div>').join('')+'<p class="tile-note">Vertical marker · 450 cases</p>'+jump('Try another cutoff →',10)+'</article>'+
+ '<article class="hero"><small>Governance decision · Hold</small><h2>What did the score miss?</h2><p>Missing pharmacy months rose from 2.6% to 27.2%. Score drift stayed below its alert level while calibration and workload breached their limits.</p>'+jump('Inspect review gates →',19)+'</article></div>'+
+ '<article><div class="row"><h2>Performance at the locked cutoff</h2>'+jump('Compare models →',7)+'</div>'+table([T,M],['split','events','selected','precision','recall','fn','brier'])+'<p>Actual event prevalence increased from '+T.prevalence+'% to '+M.prevalence+'%. The monitoring cohort includes deliberately introduced changes.</p></article>'+
+ '<div class="trail">'+jump('Read the model card',1)+jump('Examine group gaps',13)+jump('Explain a prediction',15)+jump('Download evidence',23)+'</div>'
+}
+function select(k,label,values,selected){
+ return '<label>'+label+'<select id="'+k+'">'+values.map(x=>'<option '+(x===selected?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+}
+function plot(points,diagonal=false){
+ let xy=points.map(([x,y])=>[44+410*x,230-210*y])
+ return '<svg class="chart" role="img" aria-label="Unit scale performance plot" viewBox="0 0 480 270">'+[0,.25,.5,.75,1].map(q=>'<path d="M44 '+(230-210*q)+'h410" stroke="#d6e3e8"/><text x="4" y="'+(235-210*q)+'">'+q+'</text><text x="'+(39+410*q)+'" y="255">'+q+'</text>').join('')+(diagonal?'<path d="M44 230L454 20" stroke="#bc5c30" stroke-dasharray="5 4"/>':'')+'<polyline fill="none" stroke="#00696c" stroke-width="3" points="'+xy.map(p=>p.join(',')).join(' ')+'"/>'+xy.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#008a82"/>').join('')+'</svg>'
+}
+function curve(i){
+ const cal=i===9
+ v.innerHTML='<article><div class="controls">'+select('split','Window',['Test','Monitor'],'Monitor')+select('method','Model',cal?['XGBoost','Calibrated']:D.models.slice(0,5).map(r=>r.model),'Calibrated')+'</div><div id="curve"></div></article>'+panel
+ function draw(){
+ const rows=(cal?D.calibration:D.pr_curve).filter(r=>r.split===$('#split').value&&r.model===$('#method').value)
+ $('#curve').innerHTML='<div class="pair"><div><small>'+(cal?'Observed vs predicted':'Precision vs recall')+'</small>'+plot(cal?rows.map(r=>[r.expected,r.observed]):rows.filter(r=>r.precision!==null).map(r=>[r.recall/100,r.precision/100]),cal)+'</div><div><h2>'+(cal?'Calibration error':'Operating points')+'</h2>'+(cal?table(D.calibration_error.filter(r=>r.split===$('#split').value),['model','ece','observed']):'<p>Higher thresholds narrow the queue. Undefined precision is omitted when nobody is flagged.</p>')+'</div></div>'
+ explore(rows)
+ }
+ $('#split').onchange=draw;$('#method').onchange=draw;draw()
+}
+function lab(){
+ v.innerHTML='<article><div class="controls">'+select('window','Window',['Test','Monitor'],'Monitor')+'<button id="reset">Locked cutoff</button></div><label>Risk cutoff <strong id="pct"></strong><input id="slider" class="range" type="range" min="0" max="1000000" step="1" value="'+Math.round(T.threshold*1e6)+'"></label><div id="impact"></div></article>'+panel
+ function calc(){
+ const t=+$('#slider').value/1e6,rows=D.cases.filter(r=>r.split===$('#window').value),list=rows.filter(r=>r.Calibrated>=t),hits=list.filter(r=>r.actual).length
+ $('#pct').textContent=(t*100).toFixed(4)+'%'
+ $('#impact').innerHTML=tiles([['Selected',list.length,'450 slots',21],['Excess',Math.max(0,list.length-450),'Unassigned',21],['Correct flags',hits,'High-cost events',16],['Missed',rows.filter(r=>r.actual).length-hits,'Below threshold',16]])+'<p>Estimated workload '+(list.length/6).toFixed(1)+' hours · $'+(8*list.length).toLocaleString('en-US')+' illustrative cost</p>'
+ explore(D.thresholds.filter(r=>r.split===$('#window').value))
+ }
+ $('#window').onchange=calc;$('#slider').oninput=calc;$('#reset').onclick=()=>{$('#slider').value=Math.round(T.threshold*1e6);calc()};calc()
+}
+function explain(key){go(15);$('#sample').value=key;$('#sample').onchange()}
+function local(){
+ v.innerHTML='<article>'+select('sample','Case',[...new Set(D.explanations.map(r=>r.member))])+'<div id="why"></div></article>'
+ $('#sample').onchange=()=>{
+ const id=$('#sample').value,r=D.cases.find(x=>x.member===id),x=D.explanations.filter(p=>p.member===id).sort((a,b)=>Math.abs(b.shap)-Math.abs(a.shap))
+ const max=Math.max(...x.map(p=>Math.abs(p.shap)))
+ $('#why').innerHTML='<h3>'+r.split+' · '+r.outcome+'</h3><p>Raw probability '+r.XGBoost+' · calibrated '+r.Calibrated+' · base margin '+x[0].base+'</p><div class="bars">'+x.map(p=>'<span>'+p.feature+'</span><div style="position:relative;height:13px;background:linear-gradient(to right,#eef3f6 49.7%,#415975 50%,#eef3f6 50.3%)"><div style="position:absolute;height:13px;background:'+(p.shap>0?'#cc6236':'#05787c')+';left:'+(50+Math.min(0,p.shap)/max*50)+'%;width:'+Math.abs(p.shap)/max*50+'%"></div></div><b>'+p.shap.toFixed(3)+'</b>').join('')+'</div><p>Left lowers the margin. Right raises it. Examples deliberately emphasize large errors and confident correct scores.</p>'+table(x,['feature','value','shap'])
+ };$('#sample').onchange()
+}
+function explore(rows,filter,cols){grid(rows,filter,cols)}
+function go(i){
+ if(modal.open)modal.close()
+ document.querySelectorAll('nav button').forEach((b,n)=>b.className=n===i?'on':'')
+ $('h1').textContent=pages[i][1];$('#sub').textContent=pages[i][2];v.innerHTML=panel
+ const before=s=>v.insertAdjacentHTML('afterbegin',s)
+ switch(i){
+ case 0:overview();break
+ case 1:before('<article><h2>Decision boundary</h2><p>Independent audit exercise using generated records. No member outreach, denial, clinical prioritization or payment decisions. A cost label can reflect access barriers. Audit groups remain visible for retrospective review.</p><p class="tip">Status · HOLD for model use. Synthetic study only.</p>'+jump('Inspect actions',20)+'</article>');grid(D.policy);break
+ case 2:before(block('Chronology',D.cohorts));grid(D.coverage);break
+ case 3:before(block('Validation design',D.controls));grid(D.contract,'role');break
+ case 4:grid(D.eda,'split');break
+ case 5:before(block('Recording gaps',D.source_quality));grid(D.quality,'split');break
+ case 6:before('<article>Settings vary regularization C, forest depth, boosting depth or leaf count. Selected = 1 denotes the higher tuning AP within that family.</article>');grid(D.tuning,'model');break
+ case 7:before(block('Bootstrap intervals · 95%',D.uncertainty));grid(D.models,'split',['model','split','pr_auc','average_precision','roc_auc','brier','precision','recall','selected','threshold']);break
+ case 8:case 9:curve(i);break
+ case 10:lab();break
+ case 11:before(block('Score deciles',D.risk_bands));grid(D.lift,'split');break
+ case 12:before('<article><h2>Test recall by segment</h2>'+bars(D.subgroups.filter(r=>r.split==='Test').map(r=>[r.segment,r.recall,'green']))+'</article>');grid(D.subgroups,'dimension',['split','segment','events','recall','recall_low','recall_high','fpr','fnr','selected','members']);break
+ case 13:before('<article><p>Review guide · investigate recall differences above 10 points. Small event counts widen intervals. These diagnostics do not establish fairness.</p>'+jump('See subgroup sizes',12)+'</article>');grid(D.gaps,'metric');break
+ case 14:before('<article>'+jump('Explain a case',15)+'</article>');grid([...D.importance].sort((a,b)=>b.mean_abs_shap-a.mean_abs_shap),'split');break
+ case 15:local();break
+ case 16:before(block('Result counts',D.loss));grid(D.cases.filter(r=>r.outcome[0]==='F'),'outcome');break
+ case 17:grid(D.cases,'split');break
+ case 18:before(block('Deliberate shifts',D.scenarios));grid(D.drift,'status');break
+ case 19:before('<article><h2>Model use · HOLD</h2>'+jump('See open findings',20)+'</article>');grid(D.checks,'status');break
+ case 20:before(block('Mitigations',D.edits));grid(D.actions,'split');break
+ case 21:before(block('Review capacity',D.capacity));grid(D.flags,'slot');break
+ case 22:before(block('Cost totals',D.periods));grid(D.reconciliation,'split');break
+ case 23:v.innerHTML='<article><div class="files"><a class="file primary" href="risk.xlsx" download>Excel workbook ↓<small style="color:white">All reports</small></a>'+Object.entries(D).map(([k,r])=>'<a class="file" href="'+k+'.csv" download>'+k+'.csv ↓<small>'+r.length+' rows</small></a>').join('')+'</div></article>';break
+ }
+ window.scrollTo(0,0)
+}
+pages.forEach(([title],i)=>{const label={0:'Summary',2:'Evidence',6:'Models',12:'Accountability',18:'Monitoring'}[i];$('nav').insertAdjacentHTML('beforeend',(label?'<small>'+label+'</small>':'')+jump('<span>'+String(i+1).padStart(2,'0')+'</span>'+title,i))});go(0)
+</script></html>

@@ -1,0 +1,4 @@
+stage,issue,mitigation
+Baseline,Missing pharmacy rows represented as zero,Keep missing-month counter
+Review,Proxy target,Cost is not medical need
+Monitoring,Observed drift,Require new validation before any change

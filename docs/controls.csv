@@ -1,0 +1,6 @@
+step,control,scope
+1,Schema allowlist,10 prior-use inputs
+2,No overlapping members,All five partitions
+3,Outcome separation,Six future months excluded
+4,Public data boundary,Synthetic only
+5,Model authority,Review simulation only

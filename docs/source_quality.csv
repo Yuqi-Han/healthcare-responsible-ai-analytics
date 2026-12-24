@@ -1,0 +1,7 @@
+split,market,expected,missing,missing_pct
+Test,Metro,17520,265,1.513
+Test,Regional,9144,141,1.542
+Test,Rural,9336,524,5.613
+Monitor,Metro,17868,4725,26.444
+Monitor,Regional,8904,2296,25.786
+Monitor,Rural,9228,2786,30.191

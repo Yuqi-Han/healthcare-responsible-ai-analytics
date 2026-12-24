@@ -1,0 +1,7 @@
+split,market,members,events,flagged,true_positive,false_positive,missed,paid_usd
+Monitor,Metro,1489,229,339,115,224,114,11890933
+Monitor,Regional,742,102,145,57,88,45,5295515
+Monitor,Rural,769,99,116,36,80,63,5259311
+Test,Metro,1460,119,210,55,155,64,5933243
+Test,Regional,762,63,126,38,88,25,3313953
+Test,Rural,778,74,102,32,70,42,3691668

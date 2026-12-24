@@ -1,0 +1,6 @@
+split,history,outcomes,members,events,mean_cost
+Train,2020 Jan–Dec,2021 Jan–Jun,8000,705,4380.85
+Tune,2021 Jan–Dec,2022 Jan–Jun,3000,277,4513.8
+Calibrate,2022 Jan–Dec,2023 Jan–Jun,3000,254,4346.52
+Test,2023 Jan–Dec,2024 Jan–Jun,3000,256,4312.95
+Monitor,2024 Jan–Dec,2025 Jan–Jun,3000,430,7481.92

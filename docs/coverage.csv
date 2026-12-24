@@ -1,0 +1,6 @@
+split,source,months,features
+Train,Claims,96000,Utilization and paid amounts
+Tune,Claims,36000,Utilization and paid amounts
+Calibrate,Claims,36000,Utilization and paid amounts
+Test,Claims,36000,Utilization and paid amounts
+Monitor,Claims,36000,Utilization and paid amounts

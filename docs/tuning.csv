@@ -1,0 +1,9 @@
+model,setting,tune_ap,selected
+Logistic,0.01,0.31329,1
+Logistic,1,0.313125,0
+Forest,4,0.313438,1
+Forest,8,0.303781,0
+XGBoost,2,0.309878,1
+XGBoost,4,0.305785,0
+LightGBM,7,0.31951,1
+LightGBM,15,0.306653,0

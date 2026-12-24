@@ -1,0 +1,11 @@
+Recall
+IF SUM([events]) > 0 THEN SUM([hits]) / SUM([events]) END
+
+Precision
+IF SUM([flagged]) > 0 THEN SUM([hits]) / SUM([flagged]) END
+
+False alerts
+SUM([flagged]) - SUM([hits])
+
+Event rate
+SUM([events]) / COUNT([split])

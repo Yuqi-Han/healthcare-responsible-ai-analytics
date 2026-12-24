@@ -1,0 +1,5 @@
+split,model,ece,mean_risk,observed
+Test,XGBoost,0.009468,0.087732,0.085333
+Test,Calibrated,0.009379,0.085863,0.085333
+Monitor,XGBoost,0.043396,0.100401,0.143333
+Monitor,Calibrated,0.044834,0.098675,0.143333

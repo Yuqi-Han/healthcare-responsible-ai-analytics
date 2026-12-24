@@ -1,0 +1,12 @@
+feature,test_mean,monitor_mean,psi,status
+paid_12m,6612.560333,9007.271667,0.11366,Observe
+paid_3m,1830.827333,2467.996333,0.06569,Observe
+peak_month,2891.654333,4114.463333,0.0854,Observe
+visits,7.279333,8.777,0.11216,Observe
+emergency,0.321333,0.439,0.03263,Observe
+admissions,0.129,0.213333,0.03243,Observe
+rx_fills,7.800667,6.893,0.05207,Observe
+active_months,8.508,9.2,0.08683,Observe
+trend,273.888,277.953,0.02963,Observe
+rx_gaps,0.31,3.269,5.16795,Investigate
+Calibrated,0.085863,0.098675,0.08622,Observe

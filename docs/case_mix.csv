@@ -1,0 +1,17 @@
+split,dimension,segment,events,prevalence,mean_paid,rx_missing_pct
+Test,age,18-39,68,6.583,5409.38819,2.404
+Test,age,40-59,85,8.691,6441.059305,2.761
+Test,age,60+,103,10.415,8038.854398,2.595
+Test,market,Metro,119,8.151,6766.983562,1.513
+Test,market,Regional,63,8.268,6945.720472,1.542
+Test,market,Rural,74,9.512,5996.460154,5.613
+Test,plan,A,121,8.165,6470.008097,2.469
+Test,plan,B,135,8.893,6751.731884,2.695
+Monitor,age,18-39,120,12.245,7773.432653,26.76
+Monitor,age,40-59,130,13.171,8206.027356,27.719
+Monitor,age,60+,180,17.425,10943.370765,27.243
+Monitor,market,Metro,229,15.379,9886.968435,26.444
+Monitor,market,Regional,102,13.747,8742.836927,25.786
+Monitor,market,Rural,99,12.874,7559.081925,30.191
+Monitor,plan,A,209,13.732,8857.147175,27.092
+Monitor,plan,B,221,14.953,9161.865359,27.396

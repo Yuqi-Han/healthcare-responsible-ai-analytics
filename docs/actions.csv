@@ -1,0 +1,6 @@
+check_id,split,owner,action,status
+RA-101,Test,Model risk,Review error slices and support,Open
+RA-104,Monitor,Feed owner,Reconcile missing pharmacy months,Open
+RA-105,Monitor,Model risk,Review error slices and support,Open
+RA-106,Monitor,Operations,Review capacity with operations,Open
+RA-107,Monitor,Validation,Review calibration on a new cohort,Open

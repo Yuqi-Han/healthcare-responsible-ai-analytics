@@ -1,0 +1,8 @@
+Members = COUNTROWS(Risk)
+Events Total = SUM(Risk[events])
+Reviews = SUM(Risk[flagged])
+Correct Flags = SUM(Risk[hits])
+Misses = SUM(Risk[missed])
+Recall = DIVIDE([Correct Flags], [Events Total])
+Precision = DIVIDE([Correct Flags], [Reviews])
+Paid Amount = SUM(Risk[paid_usd])

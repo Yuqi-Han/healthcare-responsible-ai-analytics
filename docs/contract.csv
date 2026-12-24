@@ -1,0 +1,19 @@
+feature,role,window
+member,Excluded,Excluded from fitting
+split,Excluded,Excluded from fitting
+year,Excluded,Excluded from fitting
+age,Audit only,Excluded from fitting
+market,Audit only,Excluded from fitting
+plan,Audit only,Excluded from fitting
+paid_12m,Input,Prior 12 months
+paid_3m,Input,Prior 12 months
+peak_month,Input,Prior 12 months
+visits,Input,Prior 12 months
+emergency,Input,Prior 12 months
+admissions,Input,Prior 12 months
+rx_fills,Input,Prior 12 months
+active_months,Input,Prior 12 months
+trend,Input,Prior 12 months
+rx_gaps,Input,Prior 12 months
+future_cost,Excluded,Excluded from fitting
+actual,Excluded,Excluded from fitting

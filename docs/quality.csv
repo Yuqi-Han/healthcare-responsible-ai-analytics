@@ -1,0 +1,9 @@
+split,control,exceptions,status
+Test,Unique keys,0,Pass
+Test,Negative cost,0,Pass
+Test,Unscored,0,Pass
+Test,Target disagreement,0,Pass
+Monitor,Unique keys,0,Pass
+Monitor,Negative cost,0,Pass
+Monitor,Unscored,0,Pass
+Monitor,Target disagreement,0,Pass

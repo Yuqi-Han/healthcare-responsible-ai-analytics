@@ -1,0 +1,10 @@
+check_id,split,control,observed,maximum,status
+RA-100,Test,Rx missing %,2.583,10,Pass
+RA-101,Test,Recall gap pp,25.665,10,Hold
+RA-102,Test,Queue size,438,450,Pass
+RA-103,Test,Calibration ECE,0.009379,0.04,Pass
+RA-104,Monitor,Rx missing %,27.242,10,Hold
+RA-105,Monitor,Recall gap pp,19.871,10,Hold
+RA-106,Monitor,Queue size,600,450,Hold
+RA-107,Monitor,Calibration ECE,0.044834,0.04,Hold
+RA-108,Monitor,Score PSI,0.08622,0.2,Pass
