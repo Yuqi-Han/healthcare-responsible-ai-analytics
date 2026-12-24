@@ -1,6 +1,7 @@
 check_id,split,owner,action,status
-RA-101,Test,Model risk,Review error slices and support,Open
-RA-104,Monitor,Feed owner,Reconcile missing pharmacy months,Open
-RA-105,Monitor,Model risk,Review error slices and support,Open
-RA-106,Monitor,Operations,Review capacity with operations,Open
-RA-107,Monitor,Validation,Review calibration on a new cohort,Open
+RA-101,Test,Model risk,Review marginal recall and support,Open
+RA-104,Monitor,Feed owner,Reconcile pharmacy months,Closed in replay
+RA-105,Monitor,Model risk,Review marginal recall and support,Escalated
+RA-106,Monitor,Operations,Evaluate staffed K and overflow,Escalated
+RA-107,Monitor,Validation,Recalibrate only on new mature data,Closed in replay
+RA-118,Monitor,Analytics,Trace distribution shift to input feed,Closed in replay

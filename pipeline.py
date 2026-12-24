@@ -11,6 +11,8 @@ SQL = (ROOT / "sql/reconcile.sql").read_text()
 
 def save(db, data):
     for table, rows in data.items():
+        if not rows:
+            continue
         columns = ",".join(
             '"'
             + k
@@ -39,6 +41,12 @@ def save(db, data):
             "select split,sum(actual),sum(flag),sum(actual*(1-flag)),sum(future_cost) from cases group by split order by split"
         ).fetchall()
     )
+    assert (
+        db.execute((ROOT / "sql/queue.sql").read_text()).fetchall()
+        == db.execute(
+            "select split,sum(top_k*event),sum((1-top_k)*locked*event) from queue where split!='Repaired' group by split order by split"
+        ).fetchall()
+    )
     cursor = db.execute(SQL)
     data["reconciliation"] = [
         dict(zip([d[0] for d in cursor.description], r)) for r in cursor
@@ -65,11 +73,20 @@ def render(data, path):
         idx.write_row(0, 0, ["Cost Risk Lab", "Rows"], fmt)
         for i, (k, rows) in enumerate(data.items(), 1):
             with (path / (k + ".csv")).open("w", encoding="utf8", newline="") as f:
+                if not rows:
+                    f.write("status\n")
+                    continue
                 writer = csv.DictWriter(
                     f, fieldnames=list(rows[0]), lineterminator="\n"
                 )
                 writer.writeheader()
                 writer.writerows(rows)
+            if not rows:
+                idx.write(i, 0, k)
+                idx.write(i, 1, 0)
+                s = book.add_worksheet(k)
+                s.write(0, 0, "No findings")
+                continue
             idx.write_url(i, 0, "internal:" + k + "!A1", string=k)
             idx.write(i, 1, len(rows))
             s = book.add_worksheet(k)

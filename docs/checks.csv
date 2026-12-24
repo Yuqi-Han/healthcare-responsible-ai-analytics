@@ -1,10 +1,20 @@
-check_id,split,control,observed,maximum,status
-RA-100,Test,Rx missing %,2.583,10,Pass
-RA-101,Test,Recall gap pp,25.665,10,Hold
-RA-102,Test,Queue size,438,450,Pass
-RA-103,Test,Calibration ECE,0.009379,0.04,Pass
-RA-104,Monitor,Rx missing %,27.242,10,Hold
-RA-105,Monitor,Recall gap pp,19.871,10,Hold
-RA-106,Monitor,Queue size,600,450,Hold
-RA-107,Monitor,Calibration ECE,0.044834,0.04,Hold
-RA-108,Monitor,Score PSI,0.08622,0.2,Pass
+check_id,split,control,observed,maximum,operator,status,owner,action
+RA-100,Test,Rx missing %,2.583,10,>,Pass,Feed owner,Reconcile pharmacy months
+RA-101,Test,Recall gap pp,25.665,10,>,Hold,Model risk,Review marginal recall and support
+RA-102,Test,Queue size,438,450,>,Warning,Operations,Evaluate staffed K and overflow
+RA-103,Test,Calibration ECE,0.009379,0.04,>,Pass,Validation,Recalibrate only on new mature data
+RA-104,Monitor,Rx missing %,27.242,10,>,Hold,Feed owner,Reconcile pharmacy months
+RA-105,Monitor,Recall gap pp,19.871,10,>,Hold,Model risk,Review marginal recall and support
+RA-106,Monitor,Queue size,600,450,>,Hold,Operations,Evaluate staffed K and overflow
+RA-107,Monitor,Calibration ECE,0.044834,0.04,>,Hold,Validation,Recalibrate only on new mature data
+RA-108,Monitor,Score PSI,0.08622,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-109,Monitor,paid_12m PSI,0.11366,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-110,Monitor,paid_3m PSI,0.06569,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-111,Monitor,peak_month PSI,0.0854,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-112,Monitor,visits PSI,0.11216,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-113,Monitor,emergency PSI,0.03263,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-114,Monitor,admissions PSI,0.03243,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-115,Monitor,rx_fills PSI,0.05207,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-116,Monitor,active_months PSI,0.08683,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-117,Monitor,trend PSI,0.02963,0.2,>=,Pass,Analytics,Trace distribution shift to input feed
+RA-118,Monitor,rx_gaps PSI,5.16795,0.2,>=,Hold,Analytics,Trace distribution shift to input feed

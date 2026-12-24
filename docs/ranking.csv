@@ -1,0 +1,11 @@
+weights,model,ranking,calibration,capacity,parity,simplicity,stability,total,authority
+Policy,Logistic,36.689,97.783,41.395,81.492,100,97.46,68.978,Comparison only
+Equal,Logistic,36.689,97.783,41.395,81.492,100,97.46,75.803,Comparison only
+Policy,Forest,34.805,96.241,39.767,78.521,50,91.818,61.863,Comparison only
+Equal,Forest,34.805,96.241,39.767,78.521,50,91.818,65.192,Comparison only
+Policy,LightGBM,34.644,96.029,39.767,79.787,50,90.928,61.881,Comparison only
+Equal,LightGBM,34.644,96.029,39.767,79.787,50,90.928,65.193,Comparison only
+Policy,XGBoost,34.645,95.66,39.302,80.129,50,91.378,61.811,Comparison only
+Equal,XGBoost,34.645,95.66,39.302,80.129,50,91.378,65.186,Comparison only
+Policy,Calibrated,34.645,95.517,39.302,80.129,50,91.378,61.782,Comparison only
+Equal,Calibrated,34.645,95.517,39.302,80.129,50,91.378,65.162,Comparison only

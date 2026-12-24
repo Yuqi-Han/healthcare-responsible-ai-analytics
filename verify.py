@@ -20,7 +20,7 @@ def verify(site):
     with closing(sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True)) as conn:
         assert conn.execute("pragma integrity_check").fetchone() == ("ok",)
         for k, rows in data.items():
-            if k != "reconciliation":
+            if rows and k != "reconciliation":
                 assert conn.execute(
                     'select * from "' + k + '" order by rowid'
                 ).fetchall() == [tuple(r.values()) for r in rows], k

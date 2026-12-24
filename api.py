@@ -5,7 +5,7 @@ from contextlib import closing
 from fastapi import FastAPI, HTTPException
 from pipeline import DB
 
-app = FastAPI(title="Cost Risk Lab", version="1.0")
+app = FastAPI(title="Cost Risk Lab", version="2.0")
 
 
 def query(sql, args=()):
@@ -18,7 +18,7 @@ def query(sql, args=()):
 def reports(name: str):
     if (
         name
-        not in "models cohorts tuning checks actions drift importance subgroups loss calibration capacity".split()
+        not in "models cohorts tuning checks actions drift inventory tickets verdict topk monthly retests importance subgroups loss calibration capacity".split()
     ):
         raise HTTPException(404)
     return query(f'select * from "{name}"')

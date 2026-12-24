@@ -6,3 +6,8 @@ Misses = SUM(Risk[missed])
 Recall = DIVIDE([Correct Flags], [Events Total])
 Precision = DIVIDE([Correct Flags], [Reviews])
 Paid Amount = SUM(Risk[paid_usd])
+
+Queue Hits = SUMX(Queue, Queue[top_k] * Queue[event])
+Overflow Events = SUMX(Queue, (1 - Queue[top_k]) * Queue[locked] * Queue[event])
+Dynamic Hits = IF(HASONEVALUE(Scores[split]), SUMX(TOPN(SELECTEDVALUE(Slots[Slots],450), Scores, Scores[Calibrated], DESC, Scores[member], ASC), Scores[actual]))
+Dynamic Recall = DIVIDE([Dynamic Hits], SUM(Scores[actual]))

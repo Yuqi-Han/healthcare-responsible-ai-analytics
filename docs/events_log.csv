@@ -1,0 +1,35 @@
+ticket,step,event,owner
+INC-101,1,Detected,Model risk
+INC-101,2,Assigned,Model risk
+INC-101,3,Investigated,Model risk
+INC-101,4,Open,Model risk
+INC-104,1,Detected,Feed owner
+INC-104,2,Assigned,Feed owner
+INC-104,3,Investigated,Feed owner
+INC-104,4,Replayed,Feed owner
+INC-104,5,Retested,Feed owner
+INC-104,6,Closed in replay,Feed owner
+INC-105,1,Detected,Model risk
+INC-105,2,Assigned,Model risk
+INC-105,3,Investigated,Model risk
+INC-105,4,Replayed,Model risk
+INC-105,5,Retested,Model risk
+INC-105,6,Escalated,Model risk
+INC-106,1,Detected,Operations
+INC-106,2,Assigned,Operations
+INC-106,3,Investigated,Operations
+INC-106,4,Replayed,Operations
+INC-106,5,Retested,Operations
+INC-106,6,Escalated,Operations
+INC-107,1,Detected,Validation
+INC-107,2,Assigned,Validation
+INC-107,3,Investigated,Validation
+INC-107,4,Replayed,Validation
+INC-107,5,Retested,Validation
+INC-107,6,Closed in replay,Validation
+INC-118,1,Detected,Analytics
+INC-118,2,Assigned,Analytics
+INC-118,3,Investigated,Analytics
+INC-118,4,Replayed,Analytics
+INC-118,5,Retested,Analytics
+INC-118,6,Closed in replay,Analytics

@@ -9,7 +9,7 @@ import httpx
 
 
 async def verify_routes():
-    reports = "models cohorts tuning checks actions drift importance subgroups loss calibration capacity"
+    reports = "models cohorts tuning checks actions drift inventory tickets verdict topk monthly retests importance subgroups loss calibration capacity"
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://test"
     ) as client:

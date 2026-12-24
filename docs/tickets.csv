@@ -1,0 +1,7 @@
+ticket,check_id,severity,owner,cause,remedy,sla_days,evidence,status
+INC-101,RA-101,Medium,Model risk,Multiple shifts possible,Await independent validation,5,RA-101 / retests.csv,Open
+INC-104,RA-104,High,Feed owner,Injected missing feed,Replay without incremental Rx loss,5,RA-104 / retests.csv,Closed in replay
+INC-105,RA-105,Medium,Model risk,Multiple shifts possible,Replay without incremental Rx loss,5,RA-105 / retests.csv,Escalated
+INC-106,RA-106,Medium,Operations,Multiple shifts possible,Replay without incremental Rx loss,5,RA-106 / retests.csv,Escalated
+INC-107,RA-107,Medium,Validation,Multiple shifts possible,Replay without incremental Rx loss,5,RA-107 / retests.csv,Closed in replay
+INC-118,RA-118,High,Analytics,Injected missing feed,Replay without incremental Rx loss,5,RA-118 / retests.csv,Closed in replay

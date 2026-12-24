@@ -1,0 +1,20 @@
+check_id,control,before,after,initial,retest
+RA-100,Rx missing %,2.583,2.583,Pass,No retest
+RA-101,Recall gap pp,25.665,25.665,Hold,No retest
+RA-102,Queue size,438,438,Warning,No retest
+RA-103,Calibration ECE,0.009379,0.009379,Pass,No retest
+RA-104,Rx missing %,27.242,2.386,Hold,Pass
+RA-105,Recall gap pp,19.871,19.221,Hold,Hold
+RA-106,Queue size,600,785,Hold,Hold
+RA-107,Calibration ECE,0.044834,0.026131,Hold,Pass
+RA-108,Score PSI,0.08622,0.11234,Pass,Pass
+RA-109,paid_12m PSI,0.11366,0.11366,Pass,Pass
+RA-110,paid_3m PSI,0.06569,0.06569,Pass,Pass
+RA-111,peak_month PSI,0.0854,0.0854,Pass,Pass
+RA-112,visits PSI,0.11216,0.11216,Pass,Pass
+RA-113,emergency PSI,0.03263,0.03263,Pass,Pass
+RA-114,admissions PSI,0.03243,0.03243,Pass,Pass
+RA-115,rx_fills PSI,0.05207,0.05207,Pass,Pass
+RA-116,active_months PSI,0.08683,0.08683,Pass,Pass
+RA-117,trend PSI,0.02963,0.02963,Pass,Pass
+RA-118,rx_gaps PSI,5.16795,0.00327,Hold,Pass

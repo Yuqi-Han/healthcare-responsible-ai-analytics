@@ -1,0 +1,2 @@
+capacity,unit_cost,per_hour,rx_pct,recall_gap,ece,psi,support,max_incident_days,as_of,runout_months,share
+450,8,6,10,10,0.04,0.2,30,5,2026-02-01,2,0.15

@@ -47,12 +47,27 @@ def features(history, year):
     )
 
 
-def generate(keep=False):
+def generate(
+    keep=False,
+    *,
+    variants=None,
+    trial=None,
+    missing_shift=1,
+    demand=1,
+    price=1,
+    restore=False,
+):
     rng = random.Random(81224)
     rows = []
     ledger = []
     summary = []
-    for year, (split, n) in enumerate(PARTS.items(), 2021):
+    parts = enumerate(PARTS.items(), 2021)
+    if trial is not None:
+        rng.setstate(trial)
+        parts = [(2025, ("Monitor", 3000))]
+    for year, (split, n) in parts:
+        if variants is not None and split == "Monitor":
+            variants.append(rng.getstate())
         drift = int(split == "Monitor")
         for j in range(n):
             key = f"S{year}-{j:05}"
@@ -71,6 +86,10 @@ def generate(keep=False):
                 future = index >= 12
                 level = latent + (recent if index >= 9 else 0)
                 intensity = 1 / (1 + math.exp(1.5 - level))
+                # Keep the original latent path for random draw synchronization.
+                original = intensity
+                if drift and demand != 1:
+                    intensity = 1 / (1 + math.exp(1.5 - level + 0.35 * (1 - demand)))
                 contact = int(rng.random() < 0.17 + intensity) + int(
                     rng.random() < intensity
                 )
@@ -83,16 +102,25 @@ def generate(keep=False):
                     + ip * rng.randint(9000, 26000)
                     + rx * rng.randint(40, 440)
                 )
-                if future and rng.random() < 0.003 + 0.03 * intensity**2:
-                    paid += rng.randint(10500, 26000)
-                if future and drift:
+                if future:
+                    u = rng.random()
+                    if u < 0.003 + 0.03 * original**2:
+                        shock = rng.randint(10500, 26000)
+                        if u < 0.003 + 0.03 * intensity**2:
+                            paid += shock
+                if future and drift and price:
                     paid = paid * 128 // 100
                 missing = (
-                    rng.random() < 0.015 + 0.04 * (market == "Rural") + 0.25 * drift
+                    rng.random()
+                    < 0.015 + 0.04 * (market == "Rural") + 0.25 * drift * missing_shift
                 )
-                if not future and market == "Rural" and rng.random() < 0.16:
-                    paid = 0
-                    contact = ed = ip = 0
+                if (
+                    not future
+                    and market == "Rural"
+                    and rng.random() < 0.16
+                    and not restore
+                ):
+                    paid = contact = ed = ip = 0
                 months.append(
                     dict(
                         member=key,

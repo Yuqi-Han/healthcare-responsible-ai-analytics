@@ -1,0 +1,8 @@
+scenario,rx_shock,demand_shift,price_shift,restore_rural,missing_pct,events,selected,hits,recall_gap,ece,changed_flags
+Reference,0,0,0,0,2.386,289,504,135,22.696,0.015133,188
+Rx only,1,0,0,0,27.242,289,389,117,20.487,0.022314,211
+Demand only,0,1,0,0,2.386,389,785,239,20.293,0.014011,185
+Price only,0,0,1,0,2.386,327,504,141,22.142,0.025133,188
+Combined,1,1,1,0,27.242,430,600,208,19.871,0.044834,0
+Repaired,0,1,1,0,2.386,430,785,245,19.221,0.026131,185
+Full history,0,1,1,1,2.386,430,825,258,20.0,0.023897,225

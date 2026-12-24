@@ -1,0 +1,7 @@
+model_id,model,role,model_version,review_version,owner,validator,tier,use,prohibited,status,next_review
+HCR-001,Logistic,Challenger,1.0,2.0,Analytics,Model risk,High,Synthetic retrospective review,"Care, coverage or payment",Evaluation only,Next mature cohort
+HCR-002,Forest,Challenger,1.0,2.0,Analytics,Model risk,High,Synthetic retrospective review,"Care, coverage or payment",Evaluation only,Next mature cohort
+HCR-003,LightGBM,Challenger,1.0,2.0,Analytics,Model risk,High,Synthetic retrospective review,"Care, coverage or payment",Evaluation only,Next mature cohort
+HCR-004,XGBoost,Challenger,1.0,2.0,Analytics,Model risk,High,Synthetic retrospective review,"Care, coverage or payment",Evaluation only,Next mature cohort
+HCR-005,Calibrated,Incumbent,1.0,2.0,Analytics,Model risk,High,Synthetic retrospective review,"Care, coverage or payment",Hold,Next mature cohort
+HCR-006,Prior,Benchmark,1.0,2.0,Analytics,Model risk,High,Synthetic retrospective review,"Care, coverage or payment",Evaluation only,Next mature cohort

@@ -17,7 +17,10 @@ from lightgbm import LGBMClassifier
 SNAP = ROOT / "scores.json.gz"
 
 
-def train():
+def train(experiment=False):
+    from controls import columns
+
+    columns(INPUTS)
     rows, _, _ = generate()
 
     def sample(part):
@@ -104,6 +107,8 @@ def train():
         return tree.predict(z, output_margin=True).reshape(-1, 1)
 
     cal = LogisticRegression(C=10, random_state=8).fit(margin(cx), cy)
+    if experiment:
+        return fitted, pred, cal, margin
     export = []
     for split in ("Calibrate", "Test", "Monitor"):
         z, _ = sample(split)

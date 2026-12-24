@@ -1,0 +1,18 @@
+stage,probe,expected,observed,status
+Training,None,Allow,Allow,Pass
+Training,member,Block,Block,Pass
+Training,name,Block,Block,Pass
+Training,birth_date,Block,Block,Pass
+Training,address,Block,Block,Pass
+Training,age,Block,Block,Pass
+Training,market,Block,Block,Pass
+Training,plan,Block,Block,Pass
+Training,future_cost,Block,Block,Pass
+Training,actual,Block,Block,Pass
+Training,unknown,Block,Block,Pass
+BI export,None,Allow,Allow,Pass
+BI export,member,Block,Block,Pass
+BI export,email,Block,Block,Pass
+BI export,phone,Block,Block,Pass
+BI export,plan,Block,Block,Pass
+BI export,risk_score,Block,Block,Pass

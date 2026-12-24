@@ -1,0 +1,8 @@
+sequence,event,owner,evidence
+1,Registered,Analytics,inventory
+2,Trained,Analytics,tuning
+3,Evaluated,Validation,topk
+4,Risk review,Governance,checks
+5,Remediation replay,Data owner,trials
+6,Retest,Validation,retests
+7,Hold,Governance,verdict

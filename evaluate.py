@@ -1,3 +1,5 @@
+from controls import P, K, alarm
+
 """Evaluate a locked score file. No tuning on held-out outcomes."""
 
 from cohort import INPUTS, PARTS, generate
@@ -26,7 +28,7 @@ def mean(values):
 
 def cutoff(rows, k):
     scores = sorted((r[k] for r in rows), reverse=True)
-    return round(scores[len(rows) * 15 // 100] + 0.000001, 6)
+    return round(scores[int(len(rows) * P["share"])] + 0.000001, 6)
 
 
 def matrix(rows, k, threshold):
@@ -60,7 +62,7 @@ def assess(rows, k, cut):
         roc_auc=round(float(roc_auc_score(y, scores)), 6),
         brier=mean((a - b) ** 2 for a, b in zip(y, scores)),
         prevalence=pct(sum(y), len(y)),
-        **matrix(rows, k, cut)
+        **matrix(rows, k, cut),
     )
 
 
@@ -114,7 +116,7 @@ def distribution(base, now, key):
             test_mean=mean(ref),
             monitor_mean=mean(r[key] for r in now),
             psi=round(psi, 5),
-            status="Investigate" if psi >= 0.2 else "Observe",
+            status="Investigate" if alarm(round(psi, 5), P["psi"], True) else "Observe",
         ),
         result,
     )
@@ -251,7 +253,7 @@ def study():
                         segment=val,
                         **m,
                         recall_low=lo,
-                        recall_high=hi
+                        recall_high=hi,
                     )
                 )
                 output["case_mix"].append(
@@ -317,8 +319,8 @@ def study():
                     split=split,
                     threshold=i / 100,
                     reviews=m["selected"],
-                    hours=round(m["selected"] / 6, 2),
-                    illustrative_usd=m["selected"] * 8,
+                    hours=round(m["selected"] / P["per_hour"], 2),
+                    illustrative_usd=m["selected"] * P["unit_cost"],
                     misses=m["fn"],
                 )
             )
@@ -326,10 +328,10 @@ def study():
         output["capacity"].append(
             dict(
                 split=split,
-                limit_cases=450,
+                limit_cases=K,
                 requested=m["selected"],
-                excess=max(0, m["selected"] - 450),
-                hours=round(m["selected"] / 6, 2),
+                excess=max(0, m["selected"] - K),
+                hours=round(m["selected"] / P["per_hour"], 2),
             )
         )
         output["periods"].append(
@@ -465,77 +467,6 @@ def study():
             split="Monitor", change="Future paid amounts", assumption="1.28 multiplier"
         ),
     ]
-    for part, rows in [("Test", test), ("Monitor", mon)]:
-        checks = [
-            (
-                "Rx missing %",
-                pct(sum(r["rx_gaps"] for r in rows), 12 * len(rows)),
-                10,
-                "Feed owner",
-                "Reconcile missing pharmacy months",
-            ),
-            (
-                "Recall gap pp",
-                max(
-                    x["gap_pp"]
-                    for x in output["gaps"]
-                    if x["split"] == part and x["metric"] == "recall"
-                ),
-                10,
-                "Model risk",
-                "Review error slices and support",
-            ),
-            (
-                "Queue size",
-                matrix(rows, key, cut)["selected"],
-                450,
-                "Operations",
-                "Review capacity with operations",
-            ),
-            (
-                "Calibration ECE",
-                next(
-                    x["ece"]
-                    for x in output["calibration_error"]
-                    if x["split"] == part and x["model"] == key
-                ),
-                0.04,
-                "Validation",
-                "Review calibration on a new cohort",
-            ),
-        ]
-        if part == "Monitor":
-            checks.append(
-                (
-                    "Score PSI",
-                    output["drift"][-1]["psi"],
-                    0.2,
-                    "Analytics",
-                    "Inspect score and feature changes",
-                )
-            )
-        for name, v, limit, owner, action in checks:
-            code = "RA-" + str(100 + len(output["checks"]))
-            output["checks"].append(
-                dict(
-                    check_id=code,
-                    split=part,
-                    control=name,
-                    observed=v,
-                    maximum=limit,
-                    status="Hold" if v > limit else "Pass",
-                )
-            )
-            if v > limit:
-                output["actions"].append(
-                    dict(
-                        check_id=code,
-                        split=part,
-                        owner=owner,
-                        action=action,
-                        status="Open",
-                    )
-                )
     output["controls"] = [
         dict(step=i + 1, control=k, scope=v)
         for i, (k, v) in enumerate(
@@ -595,7 +526,7 @@ def study():
             actual=r["actual"],
             outcome=r["outcome"],
             queue_rank=i + 1,
-            slot="Within" if i < 450 else "Overflow",
+            slot="Within" if i < K else "Overflow",
         )
         for rs in [test, mon]
         for i, r in enumerate(
@@ -615,7 +546,7 @@ def study():
         dict(control=c, rule=r, owner=o)
         for c, r, o in [
             ("Target", "Future six-month paid total at least $15,000", "Analytics"),
-            ("Capacity", "450 reviews per split", "Operations"),
+            ("Capacity", f"{K} reviews per split", "Operations"),
             ("Exclusions", "No identity or audit fields as model inputs", "Privacy"),
             (
                 "Escalation",
@@ -642,4 +573,7 @@ def study():
     output["features"] = [
         {k: r[k] for k in ["member", "split"] + INPUTS} for r in sample
     ]
+    from governance import extend
+
+    extend(output, test, mon, cut, MODELS)
     return output

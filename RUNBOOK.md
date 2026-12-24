@@ -5,6 +5,7 @@ Use Python 3.12 in a clean virtual environment. Run from the repository root wit
 ```sh
 python -m pip install -r requirements.txt
 python train.py --check
+python replay.py --check
 python -m unittest
 python pipeline.py
 python verify.py
@@ -38,3 +39,18 @@ docker compose down -v
 ```
 
 The final command removes the temporary Compose volumes for this demo. CI runs Windows and Linux rebuilds plus the container job before deploying docs alone to Pages from main. Compare each public file against Git before declaring success. To roll back a faulty revision, revert it through Git and repeat the release checks.
+
+## V2 release and rollback
+
+Run python train.py then python replay.py only on an experiment branch to refresh both compressed snapshots. Use the two --check commands for verification. The replay compares keys, labels and numeric scores with an absolute tolerance of 0.002 for floating-point values. A new snapshot requires review of summary text, fixtures, manifest and screenshot. policy.json contains governance and staffing settings. Run python pipeline.py and python verify.py after changes. Capture the preview with python smoke.py --capture.
+
+For a local rollback drill, use a clean clone and Git worktrees. Keep the active branch untouched.
+
+```sh
+git worktree add --detach ../risk-baseline 1cb43cd982c0457424074f8f9a47742a4eff7d27
+cd ../risk-baseline
+python pipeline.py
+python verify.py
+```
+
+Compare the baseline with the V2 audit before preparing a revert. Do not publish the baseline automatically. Baseline findings lack the extra feature gates. Run the standard V2 workflow on any repaired release. A failed test prevents publication. A model hold is a reportable result.

@@ -1,0 +1,1 @@
+{"capacity":450,"unit_cost":8,"per_hour":6,"rx_pct":10,"recall_gap":10,"ece":0.04,"psi":0.2,"support":30,"max_incident_days":5,"as_of":"2026-02-01","runout_months":2,"share":0.15,"weights":{"ranking":25,"calibration":20,"capacity":20,"parity":15,"simplicity":10,"stability":10}}

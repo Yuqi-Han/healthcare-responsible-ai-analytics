@@ -1,0 +1,16 @@
+split,model,skill,slope,intercept
+Test,Logistic,0.121707,1.2876,0.1179
+Test,Forest,0.12564,1.0269,0.014
+Test,LightGBM,0.127821,0.9811,-0.0774
+Test,XGBoost,0.130502,1.016,-0.0033
+Test,Calibrated,0.130733,0.9597,-0.0868
+Monitor,Logistic,0.114557,1.1849,0.53
+Monitor,Forest,0.099912,0.9546,0.306
+Monitor,LightGBM,0.095786,0.9405,0.3036
+Monitor,XGBoost,0.094886,0.9848,0.4257
+Monitor,Calibrated,0.094718,0.9302,0.3447
+Repaired,Logistic,0.129125,1.0929,0.0963
+Repaired,Forest,0.114531,0.891,0.0515
+Repaired,LightGBM,0.112138,0.8402,-0.0413
+Repaired,XGBoost,0.116352,0.8715,0.0167
+Repaired,Calibrated,0.115211,0.8232,-0.055

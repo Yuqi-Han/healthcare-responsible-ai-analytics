@@ -1,0 +1,103 @@
+split,rule,dimension,segment,members,events,recall,low,high,fpr,flag_pct,calibration_gap,support,selection_ratio
+Test,Locked,age,18-39,1033,68,44.118,32.95,55.92,7.772,10.165,0.00416,Reviewable,0.51
+Test,Locked,age,40-59,978,85,36.471,27.03,47.08,11.758,13.906,-0.00298,Reviewable,0.698
+Test,Locked,age,60+,989,103,62.136,52.49,70.91,15.011,19.919,0.00021,Reviewable,1.0
+Test,Locked,market,Metro,1460,119,46.218,37.52,55.15,11.559,14.384,0.00503,Reviewable,0.87
+Test,Locked,market,Regional,762,63,60.317,47.98,71.47,12.589,16.535,0.00909,Reviewable,1.0
+Test,Locked,market,Rural,778,74,43.243,32.57,54.59,9.943,13.111,-0.01629,Reviewable,0.793
+Test,Locked,plan,A,1482,121,47.934,39.23,56.76,10.801,13.833,0.00233,Reviewable,0.901
+Test,Locked,plan,B,1518,135,49.63,41.32,57.96,12.003,15.349,-0.00123,Reviewable,1.0
+Test,Locked,market_age,Metro / 18-39,495,35,45.714,30.47,61.81,8.478,11.111,0.00352,Reviewable,0.446
+Test,Locked,market_age,Metro / 40-59,473,38,39.474,25.6,55.28,11.954,14.165,0.00402,Reviewable,0.569
+Test,Locked,market_age,Metro / 60+,492,46,52.174,38.14,65.88,14.35,17.886,0.00751,Reviewable,0.718
+Test,Locked,market_age,Regional / 18-39,270,14,57.143,32.59,78.62,10.156,12.593,0.02144,Low,0.506
+Test,Locked,market_age,Regional / 40-59,251,22,40.909,23.26,61.27,10.044,12.749,-0.00245,Low,0.512
+Test,Locked,market_age,Regional / 60+,241,27,77.778,59.24,89.39,18.224,24.896,0.00728,Low,1.0
+Test,Locked,market_age,Rural / 18-39,268,19,31.579,15.36,53.99,4.016,5.97,-0.01207,Low,0.24
+Test,Locked,market_age,Rural / 40-59,254,25,28.0,14.28,47.58,13.1,14.567,-0.01654,Low,0.585
+Test,Locked,market_age,Rural / 60+,256,30,63.333,45.51,78.13,13.274,19.141,-0.02047,Reviewable,0.769
+Test,Top K,age,18-39,1033,68,44.118,32.95,55.92,8.083,10.455,0.00416,Reviewable,0.514
+Test,Top K,age,40-59,978,85,38.824,29.16,49.45,12.094,14.417,-0.00298,Reviewable,0.709
+Test,Top K,age,60+,989,103,62.136,52.49,70.91,15.463,20.324,0.00021,Reviewable,1.0
+Test,Top K,market,Metro,1460,119,47.059,38.32,55.98,11.708,14.589,0.00503,Reviewable,0.842
+Test,Top K,market,Regional,762,63,61.905,49.56,72.88,13.305,17.323,0.00909,Reviewable,1.0
+Test,Top K,market,Rural,778,74,43.243,32.57,54.59,10.369,13.496,-0.01629,Reviewable,0.779
+Test,Top K,plan,A,1482,121,48.76,40.03,57.57,11.242,14.305,0.00233,Reviewable,0.912
+Test,Top K,plan,B,1518,135,50.37,42.04,58.68,12.292,15.679,-0.00123,Reviewable,1.0
+Test,Top K,market_age,Metro / 18-39,495,35,45.714,30.47,61.81,8.696,11.313,0.00352,Reviewable,0.447
+Test,Top K,market_age,Metro / 40-59,473,38,42.105,27.85,57.81,11.954,14.376,0.00402,Reviewable,0.568
+Test,Top K,market_age,Metro / 60+,492,46,52.174,38.14,65.88,14.574,18.089,0.00751,Reviewable,0.715
+Test,Top K,market_age,Regional / 18-39,270,14,57.143,32.59,78.62,10.547,12.963,0.02144,Low,0.512
+Test,Top K,market_age,Regional / 40-59,251,22,45.455,26.92,65.34,11.354,14.343,-0.00245,Low,0.567
+Test,Top K,market_age,Regional / 60+,241,27,77.778,59.24,89.39,18.692,25.311,0.00728,Low,1.0
+Test,Top K,market_age,Rural / 18-39,268,19,31.579,15.36,53.99,4.418,6.343,-0.01207,Low,0.251
+Test,Top K,market_age,Rural / 40-59,254,25,28.0,14.28,47.58,13.1,14.567,-0.01654,Low,0.576
+Test,Top K,market_age,Rural / 60+,256,30,63.333,45.51,78.13,14.159,19.922,-0.02047,Reviewable,0.787
+Monitor,Locked,age,18-39,980,120,44.167,35.6,53.1,10.814,14.898,-0.03951,Reviewable,0.536
+Monitor,Locked,age,40-59,987,130,38.462,30.54,47.04,13.652,16.92,-0.04185,Reviewable,0.609
+Monitor,Locked,age,60+,1033,180,58.333,51.03,65.29,21.336,27.783,-0.05222,Reviewable,1.0
+Monitor,Locked,market,Metro,1489,229,50.218,43.79,56.64,17.778,22.767,-0.04669,Reviewable,1.0
+Monitor,Locked,market,Regional,742,102,55.882,46.21,65.13,13.75,19.542,-0.03947,Reviewable,0.858
+Monitor,Locked,market,Rural,769,99,36.364,27.56,46.18,11.94,15.085,-0.04573,Reviewable,0.663
+Monitor,Locked,plan,A,1522,209,44.976,38.38,51.75,15.689,19.711,-0.04032,Reviewable,0.971
+Monitor,Locked,plan,B,1478,221,51.584,45.02,58.09,14.797,20.298,-0.04912,Reviewable,1.0
+Monitor,Locked,market_age,Metro / 18-39,493,68,50.0,38.44,61.56,11.765,17.039,-0.04704,Reviewable,0.565
+Monitor,Locked,market_age,Metro / 40-59,468,69,43.478,32.43,55.21,16.541,20.513,-0.04697,Reviewable,0.68
+Monitor,Locked,market_age,Metro / 60+,528,92,55.435,45.26,65.17,24.771,30.114,-0.04612,Reviewable,0.999
+Monitor,Locked,market_age,Regional / 18-39,246,26,46.154,28.76,64.54,10.0,13.821,-0.02604,Low,0.458
+Monitor,Locked,market_age,Regional / 40-59,234,24,37.5,21.16,57.29,10.952,13.675,-0.01957,Low,0.454
+Monitor,Locked,market_age,Regional / 60+,262,52,69.231,55.73,80.09,20.476,30.153,-0.06987,Reviewable,1.0
+Monitor,Locked,market_age,Rural / 18-39,241,26,26.923,13.7,46.08,9.767,11.618,-0.03787,Low,0.385
+Monitor,Locked,market_age,Rural / 40-59,285,37,29.73,17.49,45.78,11.29,13.684,-0.05174,Reviewable,0.454
+Monitor,Locked,market_age,Rural / 60+,243,36,50.0,34.47,65.53,14.976,20.165,-0.04646,Reviewable,0.669
+Monitor,Top K,age,18-39,980,120,30.833,23.27,39.58,6.744,9.694,-0.03951,Reviewable,0.439
+Monitor,Top K,age,40-59,987,130,32.308,24.88,40.75,9.918,12.867,-0.04185,Reviewable,0.583
+Monitor,Top K,age,60+,1033,180,50.0,42.77,57.23,16.178,22.072,-0.05222,Reviewable,1.0
+Monitor,Top K,market,Metro,1489,229,41.485,35.3,47.96,13.175,17.529,-0.04669,Reviewable,1.0
+Monitor,Top K,market,Regional,742,102,47.059,37.66,56.68,9.375,14.555,-0.03947,Reviewable,0.83
+Monitor,Top K,market,Rural,769,99,26.263,18.6,35.7,8.209,10.533,-0.04573,Reviewable,0.601
+Monitor,Top K,plan,A,1522,209,35.407,29.24,42.1,11.348,14.652,-0.04032,Reviewable,0.954
+Monitor,Top K,plan,B,1478,221,42.986,36.63,49.58,10.501,15.359,-0.04912,Reviewable,1.0
+Monitor,Top K,market_age,Metro / 18-39,493,68,33.824,23.71,45.66,7.765,11.359,-0.04704,Reviewable,0.461
+Monitor,Top K,market_age,Metro / 40-59,468,69,37.681,27.18,49.48,12.281,16.026,-0.04697,Reviewable,0.651
+Monitor,Top K,market_age,Metro / 60+,528,92,50.0,39.99,60.01,19.266,24.621,-0.04612,Reviewable,1.0
+Monitor,Top K,market_age,Regional / 18-39,246,26,34.615,19.41,53.78,5.455,8.537,-0.02604,Low,0.347
+Monitor,Top K,market_age,Regional / 40-59,234,24,33.333,17.97,53.29,7.143,9.829,-0.01957,Low,0.399
+Monitor,Top K,market_age,Regional / 60+,262,52,59.615,46.07,71.84,15.714,24.427,-0.06987,Reviewable,0.992
+Monitor,Top K,market_age,Rural / 18-39,241,26,19.231,8.51,37.88,6.047,7.469,-0.03787,Low,0.303
+Monitor,Top K,market_age,Rural / 40-59,285,37,21.622,11.39,37.2,8.468,10.175,-0.05174,Reviewable,0.413
+Monitor,Top K,market_age,Rural / 60+,243,36,36.111,22.48,52.43,10.145,13.992,-0.04646,Reviewable,0.568
+Repaired,Locked,age,18-39,980,120,55.0,46.08,63.61,15.698,20.51,-0.02425,Reviewable,0.584
+Repaired,Locked,age,40-59,987,130,46.923,38.56,55.47,18.67,22.391,-0.02351,Reviewable,0.637
+Repaired,Locked,age,60+,1033,180,65.556,58.35,72.11,28.722,35.14,-0.02309,Reviewable,1.0
+Repaired,Locked,market,Metro,1489,229,57.642,51.17,63.86,23.651,28.878,-0.02374,Reviewable,1.0
+Repaired,Locked,market,Regional,742,102,65.686,56.05,74.18,19.688,26.011,-0.01919,Reviewable,0.901
+Repaired,Locked,market,Rural,769,99,46.465,36.96,56.24,17.313,21.066,-0.0276,Reviewable,0.729
+Repaired,Locked,plan,A,1522,209,54.067,47.3,60.69,21.249,25.756,-0.01934,Reviewable,0.969
+Repaired,Locked,plan,B,1478,221,59.729,53.15,65.98,20.764,26.59,-0.028,Reviewable,1.0
+Repaired,Locked,market_age,Metro / 18-39,493,68,55.882,44.08,67.05,17.647,22.921,-0.02944,Reviewable,0.595
+Repaired,Locked,market_age,Metro / 40-59,468,69,53.623,41.98,64.89,21.303,26.068,-0.0256,Reviewable,0.676
+Repaired,Locked,market_age,Metro / 60+,528,92,61.957,51.75,71.21,31.651,36.932,-0.01676,Reviewable,0.958
+Repaired,Locked,market_age,Regional / 18-39,246,26,61.538,42.53,77.57,14.091,19.106,-0.01352,Low,0.496
+Repaired,Locked,market_age,Regional / 40-59,234,24,45.833,27.89,64.93,16.19,19.231,-0.00418,Low,0.499
+Repaired,Locked,market_age,Regional / 60+,262,52,76.923,63.87,86.28,29.048,38.55,-0.03794,Reviewable,1.0
+Repaired,Locked,market_age,Rural / 18-39,241,26,46.154,28.76,64.54,13.488,17.012,-0.02457,Low,0.441
+Repaired,Locked,market_age,Rural / 40-59,285,37,35.135,21.83,51.24,16.532,18.947,-0.03595,Reviewable,0.491
+Repaired,Locked,market_age,Rural / 60+,243,36,58.333,42.2,72.86,22.222,27.572,-0.02083,Reviewable,0.715
+Repaired,Top K,age,18-39,980,120,34.167,26.29,43.03,5.93,9.388,-0.02425,Reviewable,0.425
+Repaired,Top K,age,40-59,987,130,32.308,24.88,40.75,10.268,13.171,-0.02351,Reviewable,0.597
+Repaired,Top K,age,60+,1033,180,52.222,44.96,59.4,15.709,22.072,-0.02309,Reviewable,1.0
+Repaired,Top K,market,Metro,1489,229,45.415,39.09,51.89,12.857,17.864,-0.02374,Reviewable,1.0
+Repaired,Top K,market,Regional,742,102,45.098,35.79,54.76,8.281,13.342,-0.01919,Reviewable,0.747
+Repaired,Top K,market,Rural,769,99,27.273,19.47,36.77,8.657,11.053,-0.0276,Reviewable,0.619
+Repaired,Top K,plan,A,1522,209,36.364,30.14,43.08,11.12,14.586,-0.01934,Reviewable,0.946
+Repaired,Top K,plan,B,1478,221,45.701,39.26,52.29,10.103,15.426,-0.028,Reviewable,1.0
+Repaired,Top K,market_age,Metro / 18-39,493,68,42.647,31.6,54.48,7.059,11.968,-0.02944,Reviewable,0.49
+Repaired,Top K,market_age,Metro / 40-59,468,69,37.681,27.18,49.48,13.033,16.667,-0.0256,Reviewable,0.682
+Repaired,Top K,market_age,Metro / 60+,528,92,53.261,43.14,63.12,18.349,24.432,-0.01676,Reviewable,1.0
+Repaired,Top K,market_age,Regional / 18-39,246,26,26.923,13.7,46.08,3.636,6.098,-0.01352,Low,0.25
+Repaired,Top K,market_age,Regional / 40-59,234,24,33.333,17.97,53.29,7.143,9.829,-0.00418,Low,0.402
+Repaired,Top K,market_age,Regional / 60+,262,52,59.615,46.07,71.84,14.286,23.282,-0.03794,Reviewable,0.953
+Repaired,Top K,market_age,Rural / 18-39,241,26,19.231,8.51,37.88,6.047,7.469,-0.02457,Low,0.306
+Repaired,Top K,market_age,Rural / 40-59,285,37,21.622,11.39,37.2,8.468,10.175,-0.03595,Reviewable,0.416
+Repaired,Top K,market_age,Rural / 60+,243,36,38.889,24.78,55.14,11.594,15.638,-0.02083,Reviewable,0.64

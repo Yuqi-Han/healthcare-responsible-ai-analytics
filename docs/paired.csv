@@ -1,0 +1,4 @@
+split,delta,lower,upper,draws,interpretation
+Test,2,-5.0,10.0,500,Inconclusive
+Monitor,9,-2.0,19.525,500,Inconclusive
+Repaired,3,-4.0,16.0,500,Inconclusive

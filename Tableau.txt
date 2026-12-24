@@ -9,3 +9,15 @@ SUM([flagged]) - SUM([hits])
 
 Event rate
 SUM([events]) / COUNT([split])
+
+Member position
+RANK_UNIQUE(MAX([Calibrated]), 'desc')
+
+Reviewed event
+IF [Member position] <= [Slots] THEN SUM([actual]) ELSE 0 END
+
+Hits in budget
+WINDOW_SUM([Reviewed event])
+
+Recall in budget
+IF WINDOW_SUM(SUM([actual])) > 0 THEN [Hits in budget] / WINDOW_SUM(SUM([actual])) END

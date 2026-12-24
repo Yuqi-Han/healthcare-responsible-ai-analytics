@@ -1,0 +1,10 @@
+dimension,injection,clean_exceptions,detected,retest,status
+Completeness,{'months': 11},0,1,0,Pass
+Accuracy,{'paid_12m': 333333},0,1,0,Pass
+Consistency,{'paid_3m': 9999999},0,1,0,Pass
+Uniqueness,Repeated key,0,1,0,Pass
+Validity,{'active_months': 13},0,1,0,Pass
+Timeliness,{'delay_days': 8},0,1,0,Pass
+Referential integrity,{'member': 'Unknown'},0,2,0,Pass
+Reconciliation,{'paid_12m': 999999},0,1,0,Pass
+Schema,{'unapproved': 1},0,1,0,Pass

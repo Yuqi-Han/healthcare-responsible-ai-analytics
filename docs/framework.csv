@@ -1,0 +1,5 @@
+function,owner,control,evidence
+Govern,Governance,Inventory and restrictions,inventory
+Map,Data owner,Feature contract,contract
+Measure,Validation,Capacity and errors,intersections
+Manage,Model risk,Retest and escalation,tickets

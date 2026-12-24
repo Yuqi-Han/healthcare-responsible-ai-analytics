@@ -1,0 +1,25 @@
+split,rule,gap,limit,status
+Test,Locked,25.665,5,Review
+Test,Locked,25.665,10,Review
+Test,Locked,25.665,15,Review
+Test,Locked,25.665,20,Review
+Test,Top K,23.312,5,Review
+Test,Top K,23.312,10,Review
+Test,Top K,23.312,15,Review
+Test,Top K,23.312,20,Review
+Monitor,Locked,19.871,5,Review
+Monitor,Locked,19.871,10,Review
+Monitor,Locked,19.871,15,Review
+Monitor,Locked,19.871,20,Observe
+Monitor,Top K,20.796,5,Review
+Monitor,Top K,20.796,10,Review
+Monitor,Top K,20.796,15,Review
+Monitor,Top K,20.796,20,Review
+Repaired,Locked,19.221,5,Review
+Repaired,Locked,19.221,10,Review
+Repaired,Locked,19.221,15,Review
+Repaired,Locked,19.221,20,Observe
+Repaired,Top K,19.914,5,Review
+Repaired,Top K,19.914,10,Review
+Repaired,Top K,19.914,15,Review
+Repaired,Top K,19.914,20,Observe
