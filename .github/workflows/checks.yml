@@ -1,0 +1,1832 @@
+name: Build synthetic risk study
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/checks.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.event.before == 'af33d4b38157849fca8ff9a4d3390dbd9aba94ad'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Prepare reviewed analytics code and documentation
+        shell: bash
+        run: |
+          mkdir -p sql
+          cat > BI.md <<'END_ETL_FILE'
+          # Rebuild the BI views
+
+          Use [bi.csv](docs/bi.csv), one row per synthetic member. Keep duplicate-looking rows. Age is a text band. Counts are additive. Calculate percentages after filtering. The supplied files are import scripts and definitions for desktop authoring.
+
+          **Power BI** — Paste [PowerQuery.pq](PowerQuery.pq) into a blank query's Advanced Editor. Use anonymous access, name the query Risk and apply. Create each [measure](Measures.dax) separately. Format recall and precision as percentages. Add a single-select split slicer, cards for Reviews and Misses and a matrix with market rows and recall, precision and paid amount.
+
+          **Tableau** — Open the downloaded CSV as a text source. Set the first four columns to string dimensions. Create the calculations from [Tableau.txt](Tableau.txt) using the imported field names. Place market on Rows and Recall on Columns. Add SUM(events) and SUM(missed) to Tooltip. Use split as a single-value filter and repeat with age on Rows.
+
+          **Acceptance** — Clear all other filters. Monitor must yield 3,000 members, 430 events, 600 flags and 222 misses. Compare each market with [SQL totals](docs/reconciliation.csv). Avoid joining aggregate controls to individual records because totals would multiply.
+          END_ETL_FILE
+          cat > MODEL_CARD.md <<'END_ETL_FILE'
+          # Model card • Cost review simulation v1
+
+          **Owner** — Yuqi Han, independent portfolio study. **Disposition** — HOLD for any operational use. The only intended use is to teach retrospective model review on generated data. No inference endpoint is published.
+
+          ## Question and design
+
+          For each synthetic member, predict whether paid amounts from January to June will total at least $15,000. The [feature contract](docs/contract.csv) covers ten measures from the prior calendar year. The window builder rejects mixed keys and missing, duplicated or future months. Unknown pharmacy counts contribute zero fills with a separate gap count. Age band, market, plan and member key stay outside the estimator. Utilization can still encode group membership.
+
+          Independent cohorts use outcome years 2021 (8,000 training), 2022 (3,000 tuning), 2023 (3,000 calibration), 2024 (3,000 test) and 2025 (3,000 monitoring). The simulation assumes immediate availability of history. Real claims lag and revisions would require as-of snapshots. No person spans two splits. Monitor deliberately changes utilization, prices and data completeness together. Their individual effects cannot be isolated here.
+
+          ## Estimation and uncertainty
+
+          Two configurations per family compete on tuning average precision. Logistic scaling uses training only. A logistic transform of the XGBoost margin uses 2023 labels. Each model's cutoff is one millionth above its 451st highest six-decimal calibration score, so ties may leave slots unused. A score at or above the cutoff is flagged. Test and monitoring outcomes never set the rule.
+
+          Trapezoidal PR area and stepwise average precision differ. Brier averages squared probability errors. ECE weights absolute bin errors by support in ten equal probability intervals. Empty bins are omitted. The dashboard samples the PR curve for display. Metrics use all scores. Precision, recall and Brier intervals use 200 seeded member bootstrap resamples with the model fixed. Group recall uses Wilson intervals. Neither accounts for training uncertainty or multiple comparisons.
+
+          TreeSHAP values plus the base sum to raw log odds. Apply the raw sigmoid for XGBoost, or the separate learned slope and intercept for the calibrated probability. The 96 displayed examples deliberately balance confusion categories. Use full-cohort global contributions for overall patterns. Attributions do not show causal effects.
+
+          ## Decision record
+
+          [Five findings](docs/actions.csv) exceed illustrative limits. Age-band recall spread reached 25.665 percentage points in Test and 19.871 in Monitor. Review the [group denominators](docs/subgroups.csv) before drawing conclusions. Cost reflects prices and access. Low historical spending can coexist with unmet need. This exercise cannot establish fairness, estimate medical need or demonstrate savings.
+
+          1. Feed owner should reconcile monthly counts and missingness against a corrected source. Compare imputed and missing-aware alternatives.
+          2. Model risk should repeat subgroup analysis with support checks. Operations should compare staffed capacity and misses at candidate cutoffs.
+          3. Validation should freeze any revised policy and assess it on fresh data. Require documented independent review of every failed gate. Never use this simulation for clinical, payment, denial or outreach decisions.
+
+          The [policy](docs/policy.csv) and [limits](docs/checks.csv) are teaching assumptions. A green build certifies reproducibility checks only.
+          END_ETL_FILE
+          cat > Measures.dax <<'END_ETL_FILE'
+          Members = COUNTROWS(Risk)
+          Events Total = SUM(Risk[events])
+          Reviews = SUM(Risk[flagged])
+          Correct Flags = SUM(Risk[hits])
+          Misses = SUM(Risk[missed])
+          Recall = DIVIDE([Correct Flags], [Events Total])
+          Precision = DIVIDE([Correct Flags], [Reviews])
+          Paid Amount = SUM(Risk[paid_usd])
+          END_ETL_FILE
+          cat > PowerQuery.pq <<'END_ETL_FILE'
+          let
+              Source = Csv.Document(Web.Contents("https://yuqi-han.github.io/healthcare-responsible-ai-analytics/bi.csv"),[Delimiter=",", Columns=9, Encoding=65001]),
+              Fields = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+              Typed = Table.TransformColumnTypes(Fields,{{"split",type text},{"market",type text},{"age",type text},{"plan",type text},{"events",Int64.Type},{"flagged",Int64.Type},{"hits",Int64.Type},{"missed",Int64.Type},{"paid_usd",Int64.Type}})
+          in
+              Typed
+          END_ETL_FILE
+          cat > README.md <<'END_ETL_FILE'
+          # Healthcare Risk Prediction & Responsible AI
+
+          [Open the read-only dashboard](https://yuqi-han.github.io/healthcare-responsible-ai-analytics/) · [Excel evidence](https://yuqi-han.github.io/healthcare-responsible-ai-analytics/risk.xlsx) · [Model card](MODEL_CARD.md) · [Reproduce](RUNBOOK.md) · [BI guide](BI.md)
+
+          **Would you keep a high-cost review queue running if its score distribution looked stable?** In this synthetic study, the score stability index stayed at 0.086, below the 0.20 alert level. Meanwhile, missing pharmacy months rose from 2.6% to 27.2%. A fixed cutoff sent 600 cases to a team with 450 slots.
+
+          **Decision — hold model use.** Investigate the feed, group errors and calibration before changing the cutoff. A higher cutoff can hide the staffing problem while increasing missed events. The public report stays available for inspection.
+
+          ![Dashboard showing the review queue and monitoring decision](overview.png)
+
+          ## Walk through the evidence
+
+          1. **Benchmarks** compares logistic regression, random forest, LightGBM, XGBoost and a calibrated version of XGBoost. Logistic regression had the highest test average precision (0.330 vs 0.326 for the calibrated model). The tree model illustrates how to audit a score even when a simpler baseline is competitive.
+          2. **Threshold lab** previews changes to missed events and queue size. Switch windows and restore the locked cutoff. Compare the first 450 ranked flags with [overflow cases](docs/flags.csv).
+          3. **Local SHAP** decomposes the raw margin for selected hits and errors. **Subgroups** displays denominators and uncertainty. **Review gates** links failed controls to the [action register](docs/actions.csv).
+
+          | Calibrated XGBoost | Test 2024 | Monitor 2025 |
+          |---|---:|---:|
+          | Events / members | 256 / 3,000 | 430 / 3,000 |
+          | Flagged / correct | 438 / 125 | 600 / 208 |
+          | Missed | 131 | 222 |
+          | Precision | 28.54% | 34.67% |
+          | Recall | 48.83% | 48.37% |
+          | Brier score | 0.0678 | 0.1112 |
+
+          The event rate rose from 8.53% to 14.33%. Higher precision alone offers weak evidence of improvement when the underlying prevalence changes.
+
+          ## From monthly histories to review
+
+          [Generator](cohort.py) → [training and calibration](train.py) → [frozen scores](scores.json.gz) → [evaluation](evaluate.py) → [SQLite reconciliation](sql/reconcile.sql) → [published reports](docs/). An independent Parquet aggregation checks the outcome totals. PostgreSQL repeats the SQLite market rollup.
+
+          All 20,000 members and 360,000 monthly observations are fabricated. No employer data, clinical records or external services are needed to view the report. This independent portfolio exercise cannot guide patient care, eligibility or coverage.
+
+          **Yuqi Han** · Healthcare data quality, governance and analytics
+          END_ETL_FILE
+          cat > RUNBOOK.md <<'END_ETL_FILE'
+          # Reproduce the study
+
+          Use Python 3.12 in a clean virtual environment. Run from the repository root without Python optimization. The static site also works by opening docs/index.html directly.
+
+          ```sh
+          python -m pip install -r requirements.txt
+          python train.py --check
+          python -m unittest
+          python pipeline.py
+          python verify.py
+          ```
+
+          Training check refits all candidates, checks selection and compares scores against scores.json.gz (mean absolute difference below 0.002 and maximum below 0.05 per method to allow platform variation). Reports always use the frozen snapshot. To regenerate it, run python train.py on a review branch, then repeat the checks. Investigate any change to precision, queue size, contract or narrative before refreshing the fixed regression tests, screenshot and documentation. Do not overwrite expected outputs to suppress a failure.
+
+          The pipeline writes work/risk.db and docs. Verification compares SQLite rows, Excel cells, CSV and HTML with a new build. Excel ZIP timestamps can differ. To compare the live site with the exact committed bytes, use a fresh checkout or restore the committed workbook first.
+
+          ```sh
+          python -m pip install playwright
+          python -m playwright install chromium
+          python smoke.py
+          python online.py
+          ```
+
+          ## Optional local replicas
+
+          ```sh
+          python -m pip install duckdb==1.4.3 fastapi httpx uvicorn
+          python advanced.py
+          python -m uvicorn api:app --host 127.0.0.1
+          ```
+
+          Try GET /reports/checks and /cases/S2024-01989. The API reads SQLite locally. The Parquet audit reconstructs monthly amounts. For the PostgreSQL replica use Docker Compose with a disposable password from a shell.
+
+          ```sh
+          export CATALOG_DEMO_PASSWORD="$(openssl rand -hex 16)"
+          docker compose up --build --exit-code-from verify
+          docker compose down -v
+          ```
+
+          The final command removes the temporary Compose volumes for this demo. CI runs Windows and Linux rebuilds plus the container job before deploying docs alone to Pages from main. Compare each public file against Git before declaring success. To roll back a faulty revision, revert it through Git and repeat the release checks.
+          END_ETL_FILE
+          cat > Tableau.txt <<'END_ETL_FILE'
+          Recall
+          IF SUM([events]) > 0 THEN SUM([hits]) / SUM([events]) END
+
+          Precision
+          IF SUM([flagged]) > 0 THEN SUM([hits]) / SUM([flagged]) END
+
+          False alerts
+          SUM([flagged]) - SUM([hits])
+
+          Event rate
+          SUM([events]) / COUNT([split])
+          END_ETL_FILE
+          cat > advanced.py <<'END_ETL_FILE'
+          """Check independent engines against source totals, plus API and longitudinal replay."""
+
+          from api import app, query
+          from pipeline import DB, SQL
+          from cohort import generate
+          from fastapi.testclient import TestClient
+          import duckdb, os, sys
+
+          if __name__ == "__main__":
+              client = TestClient(app)
+              for (
+                  name
+              ) in "models cohorts tuning checks actions drift importance subgroups loss calibration capacity".split():
+                  assert client.get("/reports/" + name).json() == query("select * from " + name)
+              assert client.get("/reports/secrets").status_code == 404
+              assert client.post("/reports/models").status_code == 405
+              for r in query("select distinct member from explanations"):
+                  assert len(client.get("/cases/" + r["member"]).json()["evidence"]) == 10
+              warehouse = duckdb.connect()
+              dest = DB.with_name("monthly.parquet")
+              dest.unlink(missing_ok=True)
+              _, rows, _ = generate(keep=True)
+              warehouse.execute(
+                  "create table ledger(member varchar, period varchar, paid integer, visits integer,ed integer,ip integer,rx integer)"
+              )
+              for i in range(0, len(rows), 20000):
+                  warehouse.execute(
+                      "insert into ledger select unnest(?),unnest(?),unnest(?),unnest(?),unnest(?),unnest(?),unnest(?)",
+                      list(map(list, zip(*(r.values() for r in rows[i : i + 20000])))),
+                  )
+              warehouse.table("ledger").write_parquet(str(dest))
+              assert warehouse.execute(
+                  "select member,sum(paid) from read_parquet(?) where substr(member,2,4)=substr(period,1,4) and substr(member,2,4)>='2024' group by member order by member",
+                  [str(dest)],
+              ).fetchall() == [
+                  tuple(r.values())
+                  for r in query("select member,future_cost from cases order by member")
+              ]
+              if "--postgres" in sys.argv:
+                  import psycopg
+
+                  with psycopg.connect(os.environ["CATALOG_DSN"]) as pg:
+                      records = query("select * from cases")
+                      cols = ",".join(
+                          '"'
+                          + k
+                          + '" '
+                          + {int: "integer", float: "double precision", str: "text"}[type(v)]
+                          for k, v in records[0].items()
+                      )
+                      pg.execute(f"create temp table cases({cols})")
+                      with pg.cursor().copy("copy cases from stdin") as c:
+                          for r in records:
+                              c.write_row(tuple(r.values()))
+                      assert pg.execute(SQL).fetchall() == [tuple(r.values()) for r in query(SQL)]
+              print("Replicas verified")
+          END_ETL_FILE
+          cat > api.py <<'END_ETL_FILE'
+          """Read-only GET endpoints for the local snapshot."""
+
+          import sqlite3
+          from contextlib import closing
+          from fastapi import FastAPI, HTTPException
+          from pipeline import DB
+
+          app = FastAPI(title="Cost Risk Lab", version="1.0")
+
+
+          def query(sql, args=()):
+              with closing(sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True)) as db:
+                  db.row_factory = sqlite3.Row
+                  return [dict(r) for r in db.execute(sql, args)]
+
+
+          @app.get("/reports/{name}")
+          def reports(name: str):
+              if (
+                  name
+                  not in "models cohorts tuning checks actions drift importance subgroups loss calibration capacity".split()
+              ):
+                  raise HTTPException(404)
+              return query(f'select * from "{name}"')
+
+
+          @app.get("/cases/{member}")
+          def detail(member: str):
+              rows = query("select * from cases where member=?", (member,))
+              if not rows:
+                  raise HTTPException(404)
+              return {
+                  "case": rows[0],
+                  "evidence": query("select * from explanations where member=?", (member,)),
+              }
+          END_ETL_FILE
+          cat > cohort.py <<'END_ETL_FILE'
+          """Fabricated longitudinal cost histories. No external records or personal identifiers."""
+
+          import random, math
+          from pathlib import Path
+
+          ROOT = Path(__file__).resolve().parent
+          PARTS = {"Train": 8000, "Tune": 3000, "Calibrate": 3000, "Test": 3000, "Monitor": 3000}
+          INPUTS = [
+              "paid_12m",
+              "paid_3m",
+              "peak_month",
+              "visits",
+              "emergency",
+              "admissions",
+              "rx_fills",
+              "active_months",
+              "trend",
+              "rx_gaps",
+          ]
+          LIMIT = 15000
+
+
+          def features(history, year):
+              if len(history) != 12 or [r["month"] for r in history] != [
+                  f"{year-1}-{i:02}" for i in range(1, 13)
+              ]:
+                  raise ValueError("Invalid observation window")
+              if len({r["member"] for r in history}) != 1:
+                  raise ValueError("Mixed members")
+              totals = [r["paid"] for r in history]
+              return dict(
+                  zip(
+                      INPUTS,
+                      [
+                          sum(totals),
+                          sum(totals[-3:]),
+                          max(totals),
+                          sum(r["visits"] for r in history),
+                          sum(r["ed"] for r in history),
+                          sum(r["ip"] for r in history),
+                          sum(r["rx"] or 0 for r in history),
+                          sum(x > 0 for x in totals),
+                          sum(totals[-3:]) - sum(totals[:3]),
+                          sum(r["rx"] is None for r in history),
+                      ],
+                  )
+              )
+
+
+          def generate(keep=False):
+              rng = random.Random(81224)
+              rows = []
+              ledger = []
+              summary = []
+              for year, (split, n) in enumerate(PARTS.items(), 2021):
+                  drift = int(split == "Monitor")
+                  for j in range(n):
+                      key = f"S{year}-{j:05}"
+                      age = rng.choice(["18-39", "40-59", "60+"])
+                      market = rng.choice(["Metro", "Metro", "Regional", "Rural"])
+                      tier = rng.choice(["A", "B"])
+                      latent = (
+                          rng.gauss(0, 1)
+                          + 0.30 * (age == "60+")
+                          - 0.19 * (age == "18-39")
+                          + 0.35 * drift
+                      )
+                      recent = rng.gauss(0, 0.65)
+                      months = []
+                      for index in range(18):
+                          future = index >= 12
+                          level = latent + (recent if index >= 9 else 0)
+                          intensity = 1 / (1 + math.exp(1.5 - level))
+                          contact = int(rng.random() < 0.17 + intensity) + int(
+                              rng.random() < intensity
+                          )
+                          ed = int(rng.random() < 0.01 + 0.22 * intensity**2)
+                          ip = int(rng.random() < 0.002 + 0.24 * intensity**3)
+                          rx = int(rng.random() < 0.2 + intensity) + int(rng.random() < intensity)
+                          paid = (
+                              contact * rng.randint(80, 470)
+                              + ed * rng.randint(650, 2500)
+                              + ip * rng.randint(9000, 26000)
+                              + rx * rng.randint(40, 440)
+                          )
+                          if future and rng.random() < 0.003 + 0.03 * intensity**2:
+                              paid += rng.randint(10500, 26000)
+                          if future and drift:
+                              paid = paid * 128 // 100
+                          missing = (
+                              rng.random() < 0.015 + 0.04 * (market == "Rural") + 0.25 * drift
+                          )
+                          if not future and market == "Rural" and rng.random() < 0.16:
+                              paid = 0
+                              contact = ed = ip = 0
+                          months.append(
+                              dict(
+                                  member=key,
+                                  month=f"{year-1+int(future)}-{index%12+1:02}",
+                                  paid=paid,
+                                  visits=contact,
+                                  ed=ed,
+                                  ip=ip,
+                                  rx=None if missing else rx,
+                              )
+                          )
+                      if keep:
+                          ledger.extend(months)
+                      future = sum(r["paid"] for r in months[12:])
+                      rows.append(
+                          dict(
+                              member=key,
+                              split=split,
+                              year=year,
+                              age=age,
+                              market=market,
+                              plan=tier,
+                              **features(months[:12], year),
+                              future_cost=future,
+                              actual=int(future >= LIMIT),
+                          )
+                      )
+                  sub = rows[-n:]
+                  summary.append(
+                      dict(
+                          split=split,
+                          history=f"{year-1} Jan–Dec",
+                          outcomes=f"{year} Jan–Jun",
+                          members=n,
+                          events=sum(r["actual"] for r in sub),
+                          mean_cost=round(sum(r["future_cost"] for r in sub) / n, 2),
+                      )
+                  )
+              return rows, ledger, summary
+          END_ETL_FILE
+          cat > compose.yaml <<'END_ETL_FILE'
+          services:
+            pg:
+              image: postgres:16
+              environment:
+                POSTGRES_PASSWORD: ${CATALOG_DEMO_PASSWORD:?set a disposable alphanumeric demo password}
+              healthcheck:
+                test: ["CMD-SHELL","pg_isready -U postgres"]
+                interval: 3s
+                retries: 20
+            verify:
+              build: .
+              depends_on:
+                pg:
+                  condition: service_healthy
+              environment:
+                CATALOG_DSN: postgresql://postgres:${CATALOG_DEMO_PASSWORD}@pg/postgres
+              command: ["sh","-ec","python pipeline.py && python verify.py && python advanced.py --postgres"]
+          END_ETL_FILE
+          cat > evaluate.py <<'END_ETL_FILE'
+          """Evaluate a locked score file. No tuning on held-out outcomes."""
+
+          from cohort import INPUTS, PARTS, generate
+          from train import load
+          from collections import Counter
+          from math import log, exp, sqrt, fsum
+          import random
+          from sklearn.metrics import (
+              average_precision_score,
+              roc_auc_score,
+              precision_recall_curve,
+              auc,
+          )
+
+          MODELS = ["Logistic", "Forest", "LightGBM", "XGBoost", "Calibrated"]
+
+
+          def pct(n, total):
+              return round(100 * n / total, 3) if total else None
+
+
+          def mean(values):
+              v = list(values)
+              return round(fsum(v) / len(v), 6)
+
+
+          def cutoff(rows, k):
+              scores = sorted((r[k] for r in rows), reverse=True)
+              return round(scores[len(rows) * 15 // 100] + 0.000001, 6)
+
+
+          def matrix(rows, k, threshold):
+              c = Counter((int(r[k] >= threshold), r["actual"]) for r in rows)
+              tp, fp, fn, tn = [c[i] for i in [(1, 1), (1, 0), (0, 1), (0, 0)]]
+              return dict(
+                  members=len(rows),
+                  events=tp + fn,
+                  selected=tp + fp,
+                  tp=tp,
+                  fp=fp,
+                  fn=fn,
+                  tn=tn,
+                  precision=pct(tp, tp + fp),
+                  recall=pct(tp, tp + fn),
+                  fpr=pct(fp, fp + tn),
+                  fnr=pct(fn, tp + fn),
+                  flag_pct=pct(tp + fp, len(rows)),
+              )
+
+
+          def assess(rows, k, cut):
+              y = [r["actual"] for r in rows]
+              scores = [r[k] for r in rows]
+              prec, rec, _ = precision_recall_curve(y, scores)
+              return dict(
+                  model=k,
+                  threshold=cut,
+                  pr_auc=round(float(auc(rec, prec)), 6),
+                  average_precision=round(float(average_precision_score(y, scores)), 6),
+                  roc_auc=round(float(roc_auc_score(y, scores)), 6),
+                  brier=mean((a - b) ** 2 for a, b in zip(y, scores)),
+                  prevalence=pct(sum(y), len(y)),
+                  **matrix(rows, k, cut)
+              )
+
+
+          def calibration(rows, k):
+              result = []
+              for i in range(10):
+                  rs = [r for r in rows if min(int(r[k] * 10), 9) == i]
+                  if rs:
+                      expected = mean(r[k] for r in rs)
+                      actual = mean(r["actual"] for r in rs)
+                      result.append(
+                          dict(
+                              model=k,
+                              bin=i,
+                              members=len(rs),
+                              expected=expected,
+                              observed=actual,
+                              gap=round(actual - expected, 6),
+                          )
+                      )
+              return result
+
+
+          def distribution(base, now, key):
+              ref = sorted(r[key] for r in base)
+              bounds = sorted(set(ref[len(ref) * i // 10] for i in range(1, 10)))
+
+              def counts(rs):
+                  return Counter(sum(r[key] > v for v in bounds) for r in rs)
+
+              a, b = counts(base), counts(now)
+              n = len(bounds) + 1
+              result = []
+              psi = 0
+              for i in range(n):
+                  x = (a[i] + 0.5) / (len(base) + 0.5 * n)
+                  y = (b[i] + 0.5) / (len(now) + 0.5 * n)
+                  psi += (y - x) * log(y / x)
+                  result.append(
+                      dict(
+                          feature=key,
+                          bin=i,
+                          test=a[i],
+                          monitor=b[i],
+                          upper=str(bounds[i]) if i < len(bounds) else "Open",
+                      )
+                  )
+              return (
+                  dict(
+                      feature=key,
+                      test_mean=mean(ref),
+                      monitor_mean=mean(r[key] for r in now),
+                      psi=round(psi, 5),
+                      status="Investigate" if psi >= 0.2 else "Observe",
+                  ),
+                  result,
+              )
+
+
+          def wilson(n, d):
+              if not d:
+                  return None, None
+              p = n / d
+              z = 1.96
+              den = 1 + z * z / d
+              center = (p + z * z / (2 * d)) / den
+              err = z * sqrt(p * (1 - p) / d + z * z / (4 * d * d)) / den
+              return round((center - err) * 100, 2), round((center + err) * 100, 2)
+
+
+          def interval(rows, cut):
+              rng = random.Random(912)
+              out = []
+              results = []
+              for _ in range(200):
+                  sample = rng.choices(rows, k=len(rows))
+                  m = matrix(sample, "Calibrated", cut)
+                  results.append(
+                      dict(
+                          precision=m["precision"],
+                          recall=m["recall"],
+                          brier=mean((r["Calibrated"] - r["actual"]) ** 2 for r in sample),
+                      )
+                  )
+              for key in results[0]:
+                  v = sorted(x[key] for x in results)
+                  out.append(dict(metric=key, low=v[4], high=v[195], resamples=len(v)))
+              return out
+
+
+          def study():
+              raw, _, cohorts = generate()
+              snap = load()
+              scores = snap["scores"]
+              data = [r for r in raw if r["split"] in ("Calibrate", "Test", "Monitor")]
+              assert len(data) == len(scores)
+              for r, p in zip(data, scores):
+                  assert r["member"] == p["member"]
+                  r.update(p)
+              cal, test, mon = [
+                  [r for r in data if r["split"] == s] for s in ("Calibrate", "Test", "Monitor")
+              ]
+              cuts = {k: cutoff(cal, k) for k in MODELS}
+              key = "Calibrated"
+              cut = cuts[key]
+              output = {
+                  "cohorts": cohorts,
+                  "tuning": snap["tuning"],
+                  "coefficients": [dict(slope=snap["slope"], intercept=snap["intercept"])],
+                  "contract": [
+                      dict(
+                          feature=k,
+                          role=(
+                              "Input"
+                              if k in INPUTS
+                              else "Audit only" if k in ("market", "age", "plan") else "Excluded"
+                          ),
+                          window="Prior 12 months" if k in INPUTS else "Excluded from fitting",
+                      )
+                      for k in raw[0]
+                  ],
+              }
+              for name in [
+                  "models",
+                  "calibration",
+                  "subgroups",
+                  "gaps",
+                  "lift",
+                  "thresholds",
+                  "importance",
+                  "risk_bands",
+                  "capacity",
+                  "quality",
+                  "periods",
+                  "edits",
+                  "pr_curve",
+                  "checks",
+                  "actions",
+                  "calibration_error",
+                  "scenario_cost",
+                  "loss",
+                  "case_mix",
+                  "source_quality",
+                  "controls",
+                  "quantiles",
+                  "uncertainty",
+              ]:
+                  output[name] = []
+              for split, rows in [("Test", test), ("Monitor", mon)]:
+                  for k in MODELS:
+                      m = assess(rows, k, cuts[k])
+                      output["models"].append(dict(split=split, **m))
+                      for i in range(0, 101, 5):
+                          z = matrix(rows, k, i / 100)
+                          output["pr_curve"].append(
+                              dict(
+                                  split=split,
+                                  model=k,
+                                  threshold=i / 100,
+                                  precision=z["precision"],
+                                  recall=z["recall"],
+                              )
+                          )
+                  for k in ["XGBoost", key]:
+                      parts = calibration(rows, k)
+                      output["calibration"].extend(dict(split=split, **x) for x in parts)
+                      output["calibration_error"].append(
+                          dict(
+                              split=split,
+                              model=k,
+                              ece=round(
+                                  sum(abs(x["gap"]) * x["members"] for x in parts) / len(rows), 6
+                              ),
+                              mean_risk=mean(r[k] for r in rows),
+                              observed=mean(r["actual"] for r in rows),
+                          )
+                      )
+                  for dim in ["age", "market", "plan"]:
+                      results = []
+                      for val in sorted({r[dim] for r in rows}):
+                          subset = [r for r in rows if r[dim] == val]
+                          m = matrix(subset, key, cut)
+                          lo, hi = wilson(m["tp"], m["events"])
+                          results.append(
+                              dict(
+                                  split=split,
+                                  dimension=dim,
+                                  segment=val,
+                                  **m,
+                                  recall_low=lo,
+                                  recall_high=hi
+                              )
+                          )
+                          output["case_mix"].append(
+                              dict(
+                                  split=split,
+                                  dimension=dim,
+                                  segment=val,
+                                  events=m["events"],
+                                  prevalence=pct(m["events"], m["members"]),
+                                  mean_paid=mean(r["paid_12m"] for r in subset),
+                                  rx_missing_pct=pct(
+                                      sum(r["rx_gaps"] for r in subset), len(subset) * 12
+                                  ),
+                              )
+                          )
+                      output["subgroups"].extend(results)
+                      for metric in ["recall", "fpr", "flag_pct"]:
+                          v = [x[metric] for x in results]
+                          output["gaps"].append(
+                              dict(
+                                  split=split,
+                                  dimension=dim,
+                                  metric=metric,
+                                  minimum=min(v),
+                                  maximum=max(v),
+                                  gap_pp=round(max(v) - min(v), 3),
+                              )
+                          )
+                  rank = sorted(rows, key=lambda r: (-r[key], r["member"]))
+                  n = len(rows)
+                  events = sum(r["actual"] for r in rows)
+                  for i in range(10):
+                      band = rank[i * n // 10 : (i + 1) * n // 10]
+                      output["risk_bands"].append(
+                          dict(
+                              split=split,
+                              decile=i + 1,
+                              members=len(band),
+                              mean_score=mean(r[key] for r in band),
+                              events=sum(r["actual"] for r in band),
+                              mean_future=mean(r["future_cost"] for r in band),
+                          )
+                      )
+                  for size in [1, 5, 10, 15, 20, 25, 30, 50]:
+                      band = rank[: n * size // 100]
+                      hits = sum(r["actual"] for r in band)
+                      output["lift"].append(
+                          dict(
+                              split=split,
+                              top_pct=size,
+                              members=len(band),
+                              events=hits,
+                              recall=pct(hits, events),
+                              precision=pct(hits, len(band)),
+                              lift=round(hits * n / len(band) / events, 3),
+                          )
+                      )
+                  for i in range(2, 81, 2):
+                      m = matrix(rows, key, i / 100)
+                      output["thresholds"].append(dict(split=split, threshold=i / 100, **m))
+                      output["scenario_cost"].append(
+                          dict(
+                              split=split,
+                              threshold=i / 100,
+                              reviews=m["selected"],
+                              hours=round(m["selected"] / 6, 2),
+                              illustrative_usd=m["selected"] * 8,
+                              misses=m["fn"],
+                          )
+                      )
+                  m = matrix(rows, key, cut)
+                  output["capacity"].append(
+                      dict(
+                          split=split,
+                          limit_cases=450,
+                          requested=m["selected"],
+                          excess=max(0, m["selected"] - 450),
+                          hours=round(m["selected"] / 6, 2),
+                      )
+                  )
+                  output["periods"].append(
+                      dict(
+                          split=split,
+                          mean_future=mean(r["future_cost"] for r in rows),
+                          future_total=sum(r["future_cost"] for r in rows),
+                          flagged_cost=sum(r["future_cost"] for r in rows if r[key] >= cut),
+                          events=events,
+                      )
+                  )
+                  for j, k in enumerate(INPUTS):
+                      output["importance"].append(
+                          dict(
+                              split=split,
+                              feature=k,
+                              mean_abs_shap=mean(abs(r["shap"][j]) for r in rows),
+                          )
+                      )
+                      vals = sorted(r[k] for r in rows)
+                      output["quantiles"].append(
+                          dict(
+                              split=split,
+                              feature=k,
+                              p10=vals[300],
+                              median=vals[1500],
+                              p90=vals[2700],
+                              maximum=max(vals),
+                          )
+                      )
+                  for attr in ["Metro", "Regional", "Rural"]:
+                      block = [r for r in rows if r["market"] == attr]
+                      output["source_quality"].append(
+                          dict(
+                              split=split,
+                              market=attr,
+                              expected=len(block) * 12,
+                              missing=sum(r["rx_gaps"] for r in block),
+                              missing_pct=pct(sum(r["rx_gaps"] for r in block), len(block) * 12),
+                          )
+                      )
+                  for metric, value in [
+                      ("Unique keys", n - len(set(r["member"] for r in rows))),
+                      ("Negative cost", sum(r["paid_12m"] < 0 for r in rows)),
+                      ("Unscored", sum(not 0 <= r[key] <= 1 for r in rows)),
+                      (
+                          "Target disagreement",
+                          sum(r["actual"] != int(r["future_cost"] >= 15000) for r in rows),
+                      ),
+                  ]:
+                      output["quality"].append(
+                          dict(
+                              split=split,
+                              control=metric,
+                              exceptions=value,
+                              status="Pass" if not value else "Hold",
+                          )
+                      )
+                  for truth in [0, 1]:
+                      for pred in [0, 1]:
+                          members = [
+                              r
+                              for r in rows
+                              if r["actual"] == truth and int(r[key] >= cut) == pred
+                          ]
+                          label = ("T" if pred == truth else "F") + ("P" if pred else "N")
+                          output["loss"].append(
+                              dict(
+                                  split=split,
+                                  outcome=label,
+                                  members=len(members),
+                                  mean_future=mean(r["future_cost"] for r in members),
+                              )
+                          )
+                          for r in members:
+                              r.update(outcome=label, flag=pred)
+                  output["uncertainty"].extend(
+                      dict(split=split, **v) for v in interval(rows, cut)
+                  )
+              output["drift"] = []
+              output["bins"] = []
+              for k in INPUTS + [key]:
+                  summary, bins = distribution(test, mon, k)
+                  output["drift"].append(summary)
+                  output["bins"].extend(bins)
+              output["cases"] = [
+                  {
+                      k: r[k]
+                      for k in [
+                          "member",
+                          "split",
+                          "market",
+                          "age",
+                          "plan",
+                          "actual",
+                          "flag",
+                          "outcome",
+                          *MODELS,
+                          "future_cost",
+                      ]
+                  }
+                  for r in test + mon
+              ]
+              sample = []
+              for s in [test, mon]:
+                  for label in ["TP", "TN", "FP", "FN"]:
+                      sample += sorted(
+                          [r for r in s if r["outcome"] == label],
+                          key=lambda r: abs(r[key] - r["actual"]),
+                          reverse=True,
+                      )[:12]
+              output["explanations"] = [
+                  dict(
+                      member=r["member"],
+                      split=r["split"],
+                      outcome=r["outcome"],
+                      feature=k,
+                      value=r[k],
+                      shap=r["shap"][i],
+                      base=r["shap"][-1],
+                  )
+                  for r in sample
+                  for i, k in enumerate(INPUTS)
+              ]
+              output["scenarios"] = [
+                  dict(
+                      split="Monitor",
+                      change="Rx missing probability",
+                      assumption="+25 percentage points",
+                  ),
+                  dict(split="Monitor", change="Latent utilization", assumption="+0.35"),
+                  dict(
+                      split="Monitor", change="Future paid amounts", assumption="1.28 multiplier"
+                  ),
+              ]
+              for part, rows in [("Test", test), ("Monitor", mon)]:
+                  checks = [
+                      (
+                          "Rx missing %",
+                          pct(sum(r["rx_gaps"] for r in rows), 12 * len(rows)),
+                          10,
+                          "Feed owner",
+                          "Reconcile missing pharmacy months",
+                      ),
+                      (
+                          "Recall gap pp",
+                          max(
+                              x["gap_pp"]
+                              for x in output["gaps"]
+                              if x["split"] == part and x["metric"] == "recall"
+                          ),
+                          10,
+                          "Model risk",
+                          "Review error slices and support",
+                      ),
+                      (
+                          "Queue size",
+                          matrix(rows, key, cut)["selected"],
+                          450,
+                          "Operations",
+                          "Review capacity with operations",
+                      ),
+                      (
+                          "Calibration ECE",
+                          next(
+                              x["ece"]
+                              for x in output["calibration_error"]
+                              if x["split"] == part and x["model"] == key
+                          ),
+                          0.04,
+                          "Validation",
+                          "Review calibration on a new cohort",
+                      ),
+                  ]
+                  if part == "Monitor":
+                      checks.append(
+                          (
+                              "Score PSI",
+                              output["drift"][-1]["psi"],
+                              0.2,
+                              "Analytics",
+                              "Inspect score and feature changes",
+                          )
+                      )
+                  for name, v, limit, owner, action in checks:
+                      code = "RA-" + str(100 + len(output["checks"]))
+                      output["checks"].append(
+                          dict(
+                              check_id=code,
+                              split=part,
+                              control=name,
+                              observed=v,
+                              maximum=limit,
+                              status="Hold" if v > limit else "Pass",
+                          )
+                      )
+                      if v > limit:
+                          output["actions"].append(
+                              dict(
+                                  check_id=code,
+                                  split=part,
+                                  owner=owner,
+                                  action=action,
+                                  status="Open",
+                              )
+                          )
+              output["controls"] = [
+                  dict(step=i + 1, control=k, scope=v)
+                  for i, (k, v) in enumerate(
+                      [
+                          ("Schema allowlist", "10 prior-use inputs"),
+                          ("No overlapping members", "All five partitions"),
+                          ("Outcome separation", "Six future months excluded"),
+                          ("Public data boundary", "Synthetic only"),
+                          ("Model authority", "Review simulation only"),
+                      ]
+                  )
+              ]
+              output["edits"] = [
+                  dict(
+                      stage="Baseline",
+                      issue="Missing pharmacy rows represented as zero",
+                      mitigation="Keep missing-month counter",
+                  ),
+                  dict(
+                      stage="Review", issue="Proxy target", mitigation="Cost is not medical need"
+                  ),
+                  dict(
+                      stage="Monitoring",
+                      issue="Observed drift",
+                      mitigation="Require new validation before any change",
+                  ),
+              ]
+              output["eda"] = []
+              output["correlations"] = []
+              for split in PARTS:
+                  sub = [r for r in raw if r["split"] == split]
+                  for f in INPUTS:
+                      values = sorted(r[f] for r in sub)
+                      output["eda"].append(
+                          dict(
+                              split=split,
+                              feature=f,
+                              average=mean(values),
+                              median=values[len(values) // 2],
+                              p95=values[int(0.95 * len(values))],
+                              zeros=values.count(0),
+                          )
+                      )
+                      output["correlations"].append(
+                          dict(
+                              split=split,
+                              feature=f,
+                              positive_mean=mean(r[f] for r in sub if r["actual"]),
+                              negative_mean=mean(r[f] for r in sub if not r["actual"]),
+                          )
+                      )
+              output["flags"] = [
+                  dict(
+                      member=r["member"],
+                      split=r["split"],
+                      score=r[key],
+                      actual=r["actual"],
+                      outcome=r["outcome"],
+                      queue_rank=i + 1,
+                      slot="Within" if i < 450 else "Overflow",
+                  )
+                  for rs in [test, mon]
+                  for i, r in enumerate(
+                      sorted([x for x in rs if x["flag"]], key=lambda x: (-x[key], x["member"]))
+                  )
+              ]
+              output["coverage"] = [
+                  dict(
+                      split=s,
+                      source="Claims",
+                      months=n * 12,
+                      features="Utilization and paid amounts",
+                  )
+                  for s, n in PARTS.items()
+              ]
+              output["policy"] = [
+                  dict(control=c, rule=r, owner=o)
+                  for c, r, o in [
+                      ("Target", "Future six-month paid total at least $15,000", "Analytics"),
+                      ("Capacity", "450 reviews per split", "Operations"),
+                      ("Exclusions", "No identity or audit fields as model inputs", "Privacy"),
+                      (
+                          "Escalation",
+                          "Any breached review gate holds the simulation",
+                          "Model risk",
+                      ),
+                      ("Use", "No eligibility, coverage or care decisions", "Governance"),
+                  ]
+              ]
+              output["bi"] = [
+                  dict(
+                      split=r["split"],
+                      market=r["market"],
+                      age=r["age"],
+                      plan=r["plan"],
+                      events=r["actual"],
+                      flagged=r["flag"],
+                      hits=r["flag"] * r["actual"],
+                      missed=r["actual"] * (1 - r["flag"]),
+                      paid_usd=r["future_cost"],
+                  )
+                  for r in test + mon
+              ]
+              output["features"] = [
+                  {k: r[k] for k in ["member", "split"] + INPUTS} for r in sample
+              ]
+              return output
+          END_ETL_FILE
+          cat > online.py <<'END_ETL_FILE'
+          """Public GET checks only, with limited retries for Pages propagation."""
+
+          from concurrent.futures import ThreadPoolExecutor
+          from pathlib import Path
+          from urllib.request import urlopen
+          import time, os
+
+          BASE = "https://yuqi-han.github.io/healthcare-responsible-ai-analytics/"
+
+
+          def check(path):
+              for retry in range(6):
+                  try:
+                      with urlopen(
+                          BASE + path.name + "?release=" + os.getenv("GITHUB_SHA", "risk8"),
+                          timeout=25,
+                      ) as r:
+                          if r.read() != path.read_bytes():
+                              raise ValueError(path.name)
+                      print("OK", path.name)
+                      return
+                  except (OSError, ValueError):
+                      if retry == 5:
+                          raise
+                      time.sleep(5)
+
+
+          if __name__ == "__main__":
+              with ThreadPoolExecutor(4) as pool:
+                  list(pool.map(check, Path("docs").iterdir()))
+          END_ETL_FILE
+          cat > pipeline.py <<'END_ETL_FILE'
+          from evaluate import study
+          from cohort import ROOT
+          from pathlib import Path
+          import sqlite3, json, csv, xlsxwriter
+          from contextlib import closing
+
+          SITE = ROOT / "docs"
+          DB = ROOT / "work" / "risk.db"
+          SQL = (ROOT / "sql/reconcile.sql").read_text()
+
+
+          def save(db, data):
+              for table, rows in data.items():
+                  columns = ",".join(
+                      '"'
+                      + k
+                      + '" '
+                      + ("INTEGER" if type(v) == int else "REAL" if type(v) == float else "TEXT")
+                      for k, v in rows[0].items()
+                  )
+                  db.execute(f'create table "{table}" ({columns})')
+                  db.executemany(
+                      f'insert into "{table}" values (' + ",".join("?" for _ in rows[0]) + ")",
+                      [tuple(r.values()) for r in rows],
+                  )
+              db.execute("CREATE UNIQUE INDEX member_lookup ON cases(member)")
+              db.execute("CREATE INDEX case_outcome ON cases(split,outcome)")
+              assert (
+                  db.execute((ROOT / "sql/validation.sql").read_text()).fetchall()
+                  == db.execute(
+                      "select split,members,selected,events,fp,fn from models where model='Calibrated' order by split"
+                  ).fetchall()
+              )
+              assert (
+                  db.execute(
+                      "select split,sum(events),sum(flagged),sum(missed),sum(paid_usd) from bi group by split order by split"
+                  ).fetchall()
+                  == db.execute(
+                      "select split,sum(actual),sum(flag),sum(actual*(1-flag)),sum(future_cost) from cases group by split order by split"
+                  ).fetchall()
+              )
+              cursor = db.execute(SQL)
+              data["reconciliation"] = [
+                  dict(zip([d[0] for d in cursor.description], r)) for r in cursor
+              ]
+              db.commit()
+
+
+          def render(data, path):
+              path.mkdir(exist_ok=True)
+              with xlsxwriter.Workbook(
+                  path / "risk.xlsx", {"strings_to_formulas": False, "strings_to_urls": False}
+              ) as book:
+                  fmt = book.add_format(
+                      {
+                          "bold": True,
+                          "font_size": 14,
+                          "font_color": "white",
+                          "bg_color": "#163552",
+                          "valign": "vcenter",
+                      }
+                  )
+                  idx = book.add_worksheet("Index")
+                  idx.set_column(0, 1, 28)
+                  idx.write_row(0, 0, ["Cost Risk Lab", "Rows"], fmt)
+                  for i, (k, rows) in enumerate(data.items(), 1):
+                      with (path / (k + ".csv")).open("w", encoding="utf8", newline="") as f:
+                          writer = csv.DictWriter(
+                              f, fieldnames=list(rows[0]), lineterminator="\n"
+                          )
+                          writer.writeheader()
+                          writer.writerows(rows)
+                      idx.write_url(i, 0, "internal:" + k + "!A1", string=k)
+                      idx.write(i, 1, len(rows))
+                      s = book.add_worksheet(k)
+                      s.merge_range(
+                          0, 0, 0, len(rows[0]) - 1, "SYNTHETIC    /    " + k.upper(), fmt
+                      )
+                      s.set_row(0, 32)
+                      s.freeze_panes(3, 1)
+                      s.add_table(
+                          2,
+                          0,
+                          len(rows) + 2,
+                          len(rows[0]) - 1,
+                          {
+                              "columns": [{"header": a} for a in rows[0]],
+                              "style": "Table Style Medium 2",
+                          },
+                      )
+                      for j, a in enumerate(rows[0]):
+                          s.set_column(
+                              j, j, max([18, len(a) + 3] + [len(str(r[a])) + 2 for r in rows])
+                          )
+                      for j, r in enumerate(rows, 3):
+                          s.write_row(j, 0, list(r.values()))
+              text = (
+                  (ROOT / "template.html")
+                  .read_text(encoding="utf8")
+                  .replace(
+                      "__DATA__", json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+                  )
+              )
+              (path / "index.html").write_bytes(text.encode())
+
+
+          def build():
+              data = study()
+              DB.parent.mkdir(exist_ok=True)
+              new = DB.with_suffix(".new")
+              new.unlink(missing_ok=True)
+              with closing(sqlite3.connect(new)) as db:
+                  save(db, data)
+              render(data, SITE)
+              new.replace(DB)
+              print(len(data), data["checks"])
+
+
+          if __name__ == "__main__":
+              build()
+          END_ETL_FILE
+          cat > requirements.txt <<'END_ETL_FILE'
+          numpy==2.3.5
+          scikit-learn==1.8.0
+          xgboost-cpu==3.1.2; sys_platform == "linux" and platform_machine == "x86_64"
+          xgboost==3.1.2; sys_platform != "linux" or platform_machine != "x86_64"
+          lightgbm==4.6.0
+          openpyxl==3.1.5
+          XlsxWriter>=3.2.5,<4
+          END_ETL_FILE
+          cat > smoke.py <<'END_ETL_FILE'
+          from playwright.sync_api import sync_playwright
+          import sys, os, csv
+          from pipeline import SITE
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          from threading import Thread
+          from functools import partial
+
+          server = ThreadingHTTPServer(
+              ("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(SITE))
+          )
+          Thread(target=server.serve_forever, daemon=True).start()
+
+          with sync_playwright() as p:
+              b = p.chromium.launch(executable_path=os.getenv("CHROME_BIN") or None)
+              t = b.new_page()
+              t.set_default_timeout(12000)
+              errors = []
+              t.on("pageerror", lambda err: errors.append(str(err)))
+              t.goto(f"http://127.0.0.1:{server.server_port}/")
+              for w in [1440, 390]:
+                  t.set_viewport_size({"width": w, "height": 1020})
+                  for i in range(24):
+                      t.locator("nav button").nth(i).click()
+                      assert t.locator("article").count() and not errors, (i, errors)
+                      assert t.evaluate("document.body.scrollWidth<=innerWidth"), (w, i)
+                      if i == 0 and w == 1440 and "--capture" in sys.argv:
+                          t.screenshot(path="overview.png")
+                      if i in (8, 9):
+                          t.select_option("#split", "Test")
+                          t.select_option("#method", "XGBoost")
+                          assert t.locator("svg.chart").count()
+                      if i == 10:
+                          t.fill("#slider", "1000000")
+                          assert "100.0000%" in t.inner_text("#pct")
+                          t.click("#reset")
+                          assert "600" in t.inner_text("#impact")
+                      if i == 12:
+                          t.select_option("#filter", index=1)
+                      if i == 15:
+                          t.select_option("#sample", index=21)
+                          assert "base margin" in t.inner_text("#why")
+                      if i == 17:
+                          t.select_option("#filter", "Monitor")
+                          t.fill("#q", "S2025-00000")
+                          with t.expect_download() as info:
+                              t.click("#export")
+                          with info.value.path().open() as f:
+                              assert len(list(csv.DictReader(f))) == 1
+                          t.locator("td button").first.click()
+                          assert t.locator("dialog").is_visible()
+                          t.keyboard.press("Escape")
+                      if i == 19:
+                          t.select_option("#filter", "Hold")
+                          assert "5 results" in t.inner_text("#count")
+                      if i == 21:
+                          t.select_option("#filter", "Overflow")
+              links = t.locator("a[download]")
+              assert links.count() == 41
+              for a in links.all():
+                  name = a.get_attribute("href")
+                  resp = t.request.get(f"http://127.0.0.1:{server.server_port}/" + name)
+                  assert resp.ok and resp.body() == (SITE / name).read_bytes(), name
+              for idx in (0, 1, 2, 18, 23, 40):
+                  with t.expect_download() as info:
+                      links.nth(idx).click()
+                  d = info.value
+                  assert d.path().read_bytes() == (SITE / d.suggested_filename).read_bytes()
+              assert not errors, errors
+              b.close()
+          END_ETL_FILE
+          cat > template.html <<'END_ETL_FILE'
+          <!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Signal Review · Responsible AI</title>
+          <style>
+          *{box-sizing:border-box}body{margin:0;background:#f1f4f8;color:#152c49;font:15px/1.5 system-ui,sans-serif}header,.row,.controls,.trail{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}header{background:#172437;color:white;padding:16px 4%}header b{display:flex;align-items:center;gap:13px;font-size:19px}header a{color:#9eead8}a,button{color:#075b80;font-weight:650;text-decoration:none}button,select,input,.file{padding:9px 13px;border:1px solid #cedbe6;border-radius:8px;background:white;font:inherit;color:inherit;max-width:100%}button{cursor:pointer;font-weight:600}button:hover,.file:hover{background:#def4ef}button:disabled{opacity:.45;cursor:default}main{display:grid;grid-template-columns:218px minmax(0,1fr)}nav{max-height:100vh;overflow:auto;position:sticky;top:0;background:white;padding:20px 10px}nav button{display:flex;gap:13px;width:100%;font-size:14px;text-align:left;border:0;padding:9px 12px;color:#415975}nav span{color:#71839a;font-size:12px}nav button.on,.primary{background:#005e69;color:white}.on span{color:#a0f4db}.primary:hover{background:#19415a}section{padding:26px 4%;min-width:0;max-width:1600px;width:100%;margin:auto;margin-top:0}article{background:white;border:1px solid #dfe7f0;border-radius:15px;padding:21px;margin:0 0 16px;min-width:0}small,.label{letter-spacing:1.35px;text-transform:uppercase;font-size:11px;font-weight:750;color:#536a83}nav small{display:block;margin:14px 12px 6px}h1,h2,h3,p{margin:0 0 10px}h1{font-size:clamp(25px,3vw,36px);letter-spacing:-1px}h2{font-size:19px}p,footer{color:#556b83}footer{font-size:13px;margin-top:24px}.tiles,.pair,.files{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}.pair{grid-template-columns:1.4fr 1fr}.pair article{margin:0}.tiles button{text-align:left;padding:18px;border-radius:14px;border-color:#dde6ef}.tiles strong{display:block;font-size:31px;letter-spacing:-1px}.tiles em{font:13px system-ui;color:#5d7388}.hero{background:#143650;color:white;border:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px}.hero p,.hero small{color:#c6e2ea}.hero button{background:#9fefda;color:#10364c;border:0}.pill{font-size:12px;color:#14695f;background:#dcf5ee;padding:5px 10px;border-radius:20px;font-weight:650}.warn{color:#974115;background:#ffedde}.bars{display:grid;grid-template-columns:minmax(80px,auto) 1fr auto;align-items:center;gap:13px;font-size:13px}.meter{background:#edf2f7;border-radius:8px}.meter div{height:11px;border-radius:8px;background:#397baa}.meter .green{background:#109584}.meter .orange{background:#ec9164}.controls,.trail{justify-content:flex-start;margin:12px 0}.scroll{overflow:auto;max-height:535px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap}td,th{padding:10px;text-align:left;border-bottom:1px solid #e1e8f0}th{position:sticky;top:0;background:#eaf0f8;text-transform:capitalize}td button{border:0;padding:0;color:#066789;text-decoration:underline}tr:hover{background:#f6fbfd}.files{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}.file small{display:block}dialog{border:0;border-radius:16px;width:min(850px,95%);color:inherit}dialog::backdrop{background:#0a243990}label{font-size:13px}input,select{display:block}#sub{margin-bottom:20px}svg{max-width:100%}
+          @media(max-width:970px){main{display:block}nav{position:static;display:flex;overflow:auto;padding:7px}nav small{display:none}nav button{width:auto;white-space:nowrap}.pair{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}}
+          @media(max-width:560px){article,.tiles button{padding:12px}.tiles,.pair{gap:8px}.tiles strong{font-size:26px}header b{font-size:16px}.bars{gap:7px;font-size:12px}section{padding-top:15px}.controls button{font-size:13px}small{letter-spacing:.65px}}
+          article{box-shadow:0 3px 13px #13274705}header{padding:14px 3%}header b:after{content:'MODEL GOVERNANCE';font-size:10px;letter-spacing:2px;color:#adc5d9}.pair{grid-template-columns:1.3fr 1fr}.hero{background:#163149}.hero h2{font-size:25px;letter-spacing:-.6px}.hero button{background:#f6cf87;color:#19314c}.hero button:hover{background:#ffdda7}.meter{overflow:hidden}.meter .orange{background:#ca6233}.meter div{background:#237e8a}.pill.warn{background:#ffead4}.chart{width:100%;display:block;max-height:280px}.tile-note{font-size:12px}.barrow{display:grid;grid-template-columns:90px 1fr 50px;gap:10px;align-items:center;margin:16px 0;font-size:14px}.track{position:relative;background:#e6eef1;border-radius:5px}.track div{height:24px;border-radius:5px;background:#11847d}.track i{position:absolute;top:-6px;height:36px;width:2px;background:#122b40}.delta{font-size:28px;letter-spacing:-1px;font-weight:700}.tip{padding:12px;border-left:3px solid #ca6233;background:#fff7ef;color:#744122}.range{width:min(500px,95%);accent-color:#00727a}td button{white-space:nowrap}.badge{background:#ddf6ea;padding:5px 10px;border-radius:12px}.tagline{font-size:12px;letter-spacing:1px}.files a{overflow-wrap:anywhere}.files small{margin-top:6px}select{min-width:100px}h3{margin-top:14px}label{max-width:100%}@media(max-width:980px){.pair{grid-template-columns:1fr}header b:after{display:none}}@media(max-width:600px){.barrow{grid-template-columns:60px 1fr 40px}.tiles strong{font-size:23px}.hero h2{font-size:21px}}
+          </style>
+          <header><b><svg width="36" height="30" viewBox="0 0 36 30"><path d="M2 25V13M12 25V5M22 25V17M32 25V1" stroke="#8cdacc" stroke-width="4"/><circle cx="22" cy="9" r="3" fill="#f6cf87"/></svg>Signal Review</b><a href="https://github.com/Yuqi-Han/healthcare-responsible-ai-analytics">GitHub ↗</a></header>
+          <main><nav aria-label="Views"></nav><section><div class="row"><small>Responsible AI &nbsp; / &nbsp; Study 08</small><span class="pill">Synthetic · Read only</span></div><h1></h1><p id="sub"></p><div id="view"></div><footer>Yuqi Han · Independent portfolio study · Simulated costs only. No clinical, eligibility or coverage decisions.</footer></section></main>
+          <dialog><div class="row"><h2>Record evidence</h2><button onclick="modal.close()">Close ×</button></div><div id="details"></div></dialog>
+          <script>
+          const D=__DATA__,$=s=>document.querySelector(s),v=$('#view'),modal=$('dialog'),T=D.models.find(r=>r.split==='Test'&&r.model==='Calibrated'),M=D.models.find(r=>r.split==='Monitor'&&r.model==='Calibrated')
+          function btn(label,action,cls=''){return '<button class="'+cls+'" onclick="'+action+'">'+label+'</button>'}
+          function jump(label,i){return btn(label,'go('+i+')')}
+          const show=x=>x===null||x===''?'—':x;
+
+          function cell(k,x){
+           if(k==='member')return btn(x,"detail('"+x+"')")
+           if(k==='status')return '<span class="pill '+(['Hold','Investigate','Open'].includes(x)?'warn':'')+'">'+x+'</span>'
+           return show(x)
+          }
+          function table(rows,cols){
+           if(!rows.length)return '<p>No records in this selection.</p>'
+           const keys=cols||Object.keys(rows[0]);return '<div class="scroll"><table><thead><tr>'+keys.map(k=>'<th>'+k.replaceAll('_',' ')+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+keys.map(k=>'<td>'+cell(k,r[k])+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+          }
+          function download(rows){
+           const csv=[Object.keys(rows[0]),...rows.map(Object.values)].map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\r\n')
+           const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='selection.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+          }
+          function grid(rows,filter,cols){
+           const panel=$('#panel');panel.innerHTML='<div class="controls"><label>Search<input type="search" id="q"></label>'+(filter?'<label>'+filter+'<select id="filter"><option value="">All</option>'+[...new Set(rows.map(r=>r[filter]))].sort().map(x=>'<option>'+x+'</option>').join('')+'</select></label>':'')+'<button id="export">Export matches ↓</button></div><div class="row"><p id="count"></p><div><button id="prev">← Back</button> <button id="next">Next →</button></div></div><div id="result"></div>';
+           let at=0;function update(){
+           const found=rows.filter(r=>Object.values(r).join(' ').toLowerCase().includes($('#q').value.toLowerCase().trim())&&(!filter||!$('#filter').value||String(r[filter])===$('#filter').value));
+           $('#result').innerHTML=table(found.slice(at,at+30),cols);$('#count').textContent=found.length+' results · page '+(1+at/30);$('#prev').disabled=!at;$('#next').disabled=at+30>=found.length;$('#export').disabled=!found.length;$('#export').onclick=()=>download(found)
+           }
+           panel.oninput=()=>{at=0;update()};$('#prev').onclick=()=>{at-=30;update()};$('#next').onclick=()=>{at+=30;update()};update()
+          }
+          const tiles=items=>'<div class="tiles">'+items.map(([k,x,n,i])=>jump('<small>'+k+'</small><strong>'+x+'</strong><em>'+n+'</em>',i)).join('')+'</div>';
+          const bars=items=>'<div class="bars">'+items.map(([k,x,c])=>'<span>'+k+'</span><div class="meter"><div class="'+c+'" style="width:'+x+'%"></div></div><b>'+x+'%</b>').join('')+'</div>';
+          const pages=[
+          ['Overview','High-cost member prediction','Can a fixed review team keep up when cost patterns change? Compare two independent cohorts of 3,000 synthetic members each.'],
+          ['Model card','Intended use and limits','Estimate whether six months of simulated paid amounts reach $15,000. Cost is influenced by access and pricing. It cannot measure clinical need.'],
+          ['Timeline','Temporal validation','Each prediction uses the preceding calendar year. The outcome window runs from January to June. Members never cross partitions.'],
+          ['Feature contract','Leakage controls','Ten prior-use inputs. Identifiers, demographic audit groups and future outcomes stay outside the estimator.'],
+          ['Exploration','Feature distributions','Paid amounts are simulated US dollars. Zero counts include months without observed use.'],
+          ['Feed quality','Pharmacy completeness','Missing months contribute zero fills and a separate missingness counter. A recording gap can look like reduced use.'],
+          ['Tuning','Parameter selection','Two settings per family. Average precision on Tune selects each family setting. The final two cohorts do not influence fitting.'],
+          ['Benchmarks','Held-out benchmarks','Calibrated is a sigmoid transformation of XGBoost. Cutoffs are set separately on Calibrate to flag at most 15% there.'],
+          ['Precision & recall','Precision and recall','Select a cohort and method. The plot samples 21 thresholds. Reported PR-AUC uses the full curve.'],
+          ['Calibration','Calibration review','A point above the diagonal means more observed events than predicted. Compare raw and recalibrated XGBoost.'],
+          ['Threshold lab','Capacity simulator','Change the score cutoff to preview workload and missed outcomes. The published gates keep the frozen rule.'],
+          ['Lift','Ranking and lift','Fixed top fractions differ from a fixed probability cutoff. Ties use the synthetic key.'],
+          ['Subgroups','Error rates by group','These simulated group labels are audit fields. Compare recall and its 95% Wilson interval alongside support.'],
+          ['Gaps','Disparity review','Maximum minus minimum within each grouping, in percentage points. These are screening signals only.'],
+          ['Global SHAP','Model drivers','Mean absolute TreeSHAP contributions in raw XGBoost log odds. Importance measures association, not causation.'],
+          ['Local SHAP','Explain a score','Choose a synthetic case. Bars explain the raw XGBoost margin. The calibrated probability uses a separate sigmoid.'],
+          ['Errors','False alarms and misses','Calibrated XGBoost at its locked cutoff. TP and FN together account for all actual high-cost members.'],
+          ['Cases','Synthetic score explorer','Select an ID to open the model comparison. Detailed SHAP evidence is available for the 96 selected examples.'],
+          ['Drift','Distribution shift','Population stability index uses test quantile bins and a 0.5 count correction. A score-only check misses some feature changes.'],
+          ['Review gates','Responsible AI review','A breach holds the model scenario for investigation. These checks do not block publishing the educational report.'],
+          ['Action register','Open investigations','Owners and remediation steps are illustrative. No external tickets are created.'],
+          ['Operations','Review workload','The simulation has 450 review slots per cohort. Six reviews per hour and $8 each are planning assumptions.'],
+          ['BI controls','Reconciled totals','Compare SQLite totals by market with the workbook and BI export. Every row in bi.csv is one synthetic member.'],
+          ['Downloads','Evidence center','Complete snapshots for reproducibility. Use Export matches on individual pages for filtered subsets.']]
+          const panel='<article id="panel"></article>',block=(name,rows,cols)=>'<article><h2>'+name+'</h2>'+table(rows,cols)+'</article>'
+          function detail(key){
+           const r=D.cases.find(r=>r.member===key),x=D.explanations.filter(z=>z.member===key)
+           $('#details').innerHTML='<h2>'+key+'</h2>'+table(Object.entries(r).map(([field,value])=>({field,value})))+(x.length?btn('See SHAP evidence',"explain('"+key+"')"):'<p>Outside the explanation sample.</p>')
+           if(!modal.open)modal.showModal()
+          }
+          function overview(){
+           v.innerHTML=tiles([['Test PR-AUC',T.pr_auc.toFixed(3),'Calibrated XGBoost',7],['Monitor recall',M.recall.toFixed(1)+'%',M.fn+' missed events',16],['Review overflow',M.selected-450,'Above 450 available slots',21],['Open findings',D.actions.length,'Across both cohorts',20]])+
+           '<div class="pair"><article><div class="row"><h2>Review demand</h2><span class="pill warn">Over capacity</span></div><p>Same cutoff · '+(T.threshold*100).toFixed(2)+'% predicted probability</p>'+[T,M].map(r=>'<div class="barrow"><b>'+r.split+'</b><div class="track"><i style="left:64.286%"></i><div style="width:'+r.selected/7+'%;background:'+(r.selected>450?'#cf6d40':'#11847d')+'"></div></div><b>'+r.selected+'</b></div>').join('')+'<p class="tile-note">Vertical marker · 450 cases</p>'+jump('Try another cutoff →',10)+'</article>'+
+           '<article class="hero"><small>Governance decision · Hold</small><h2>What did the score miss?</h2><p>Missing pharmacy months rose from 2.6% to 27.2%. Score drift stayed below its alert level while calibration and workload breached their limits.</p>'+jump('Inspect review gates →',19)+'</article></div>'+
+           '<article><div class="row"><h2>Performance at the locked cutoff</h2>'+jump('Compare models →',7)+'</div>'+table([T,M],['split','events','selected','precision','recall','fn','brier'])+'<p>Actual event prevalence increased from '+T.prevalence+'% to '+M.prevalence+'%. The monitoring cohort includes deliberately introduced changes.</p></article>'+
+           '<div class="trail">'+jump('Read the model card',1)+jump('Examine group gaps',13)+jump('Explain a prediction',15)+jump('Download evidence',23)+'</div>'
+          }
+          function select(k,label,values,selected){
+           return '<label>'+label+'<select id="'+k+'">'+values.map(x=>'<option '+(x===selected?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'
+          }
+          function plot(points,diagonal=false){
+           let xy=points.map(([x,y])=>[44+410*x,230-210*y])
+           return '<svg class="chart" role="img" aria-label="Unit scale performance plot" viewBox="0 0 480 270">'+[0,.25,.5,.75,1].map(q=>'<path d="M44 '+(230-210*q)+'h410" stroke="#d6e3e8"/><text x="4" y="'+(235-210*q)+'">'+q+'</text><text x="'+(39+410*q)+'" y="255">'+q+'</text>').join('')+(diagonal?'<path d="M44 230L454 20" stroke="#bc5c30" stroke-dasharray="5 4"/>':'')+'<polyline fill="none" stroke="#00696c" stroke-width="3" points="'+xy.map(p=>p.join(',')).join(' ')+'"/>'+xy.map(([x,y])=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#008a82"/>').join('')+'</svg>'
+          }
+          function curve(i){
+           const cal=i===9
+           v.innerHTML='<article><div class="controls">'+select('split','Window',['Test','Monitor'],'Monitor')+select('method','Model',cal?['XGBoost','Calibrated']:D.models.slice(0,5).map(r=>r.model),'Calibrated')+'</div><div id="curve"></div></article>'+panel
+           function draw(){
+           const rows=(cal?D.calibration:D.pr_curve).filter(r=>r.split===$('#split').value&&r.model===$('#method').value)
+           $('#curve').innerHTML='<div class="pair"><div><small>'+(cal?'Observed vs predicted':'Precision vs recall')+'</small>'+plot(cal?rows.map(r=>[r.expected,r.observed]):rows.filter(r=>r.precision!==null).map(r=>[r.recall/100,r.precision/100]),cal)+'</div><div><h2>'+(cal?'Calibration error':'Operating points')+'</h2>'+(cal?table(D.calibration_error.filter(r=>r.split===$('#split').value),['model','ece','observed']):'<p>Higher thresholds narrow the queue. Undefined precision is omitted when nobody is flagged.</p>')+'</div></div>'
+           explore(rows)
+           }
+           $('#split').onchange=draw;$('#method').onchange=draw;draw()
+          }
+          function lab(){
+           v.innerHTML='<article><div class="controls">'+select('window','Window',['Test','Monitor'],'Monitor')+'<button id="reset">Locked cutoff</button></div><label>Risk cutoff <strong id="pct"></strong><input id="slider" class="range" type="range" min="0" max="1000000" step="1" value="'+Math.round(T.threshold*1e6)+'"></label><div id="impact"></div></article>'+panel
+           function calc(){
+           const t=+$('#slider').value/1e6,rows=D.cases.filter(r=>r.split===$('#window').value),list=rows.filter(r=>r.Calibrated>=t),hits=list.filter(r=>r.actual).length
+           $('#pct').textContent=(t*100).toFixed(4)+'%'
+           $('#impact').innerHTML=tiles([['Selected',list.length,'450 slots',21],['Excess',Math.max(0,list.length-450),'Unassigned',21],['Correct flags',hits,'High-cost events',16],['Missed',rows.filter(r=>r.actual).length-hits,'Below threshold',16]])+'<p>Estimated workload '+(list.length/6).toFixed(1)+' hours · $'+(8*list.length).toLocaleString('en-US')+' illustrative cost</p>'
+           explore(D.thresholds.filter(r=>r.split===$('#window').value))
+           }
+           $('#window').onchange=calc;$('#slider').oninput=calc;$('#reset').onclick=()=>{$('#slider').value=Math.round(T.threshold*1e6);calc()};calc()
+          }
+          function explain(key){go(15);$('#sample').value=key;$('#sample').onchange()}
+          function local(){
+           v.innerHTML='<article>'+select('sample','Case',[...new Set(D.explanations.map(r=>r.member))])+'<div id="why"></div></article>'
+           $('#sample').onchange=()=>{
+           const id=$('#sample').value,r=D.cases.find(x=>x.member===id),x=D.explanations.filter(p=>p.member===id).sort((a,b)=>Math.abs(b.shap)-Math.abs(a.shap))
+           const max=Math.max(...x.map(p=>Math.abs(p.shap)))
+           $('#why').innerHTML='<h3>'+r.split+' · '+r.outcome+'</h3><p>Raw probability '+r.XGBoost+' · calibrated '+r.Calibrated+' · base margin '+x[0].base+'</p><div class="bars">'+x.map(p=>'<span>'+p.feature+'</span><div style="position:relative;height:13px;background:linear-gradient(to right,#eef3f6 49.7%,#415975 50%,#eef3f6 50.3%)"><div style="position:absolute;height:13px;background:'+(p.shap>0?'#cc6236':'#05787c')+';left:'+(50+Math.min(0,p.shap)/max*50)+'%;width:'+Math.abs(p.shap)/max*50+'%"></div></div><b>'+p.shap.toFixed(3)+'</b>').join('')+'</div><p>Left lowers the margin. Right raises it. Examples deliberately emphasize large errors and confident correct scores.</p>'+table(x,['feature','value','shap'])
+           };$('#sample').onchange()
+          }
+          function explore(rows,filter,cols){grid(rows,filter,cols)}
+          function go(i){
+           if(modal.open)modal.close()
+           document.querySelectorAll('nav button').forEach((b,n)=>b.className=n===i?'on':'')
+           $('h1').textContent=pages[i][1];$('#sub').textContent=pages[i][2];v.innerHTML=panel
+           const before=s=>v.insertAdjacentHTML('afterbegin',s)
+           switch(i){
+           case 0:overview();break
+           case 1:before('<article><h2>Decision boundary</h2><p>Independent audit exercise using generated records. No member outreach, denial, clinical prioritization or payment decisions. A cost label can reflect access barriers. Audit groups remain visible for retrospective review.</p><p class="tip">Status · HOLD for model use. Synthetic study only.</p>'+jump('Inspect actions',20)+'</article>');grid(D.policy);break
+           case 2:before(block('Chronology',D.cohorts));grid(D.coverage);break
+           case 3:before(block('Validation design',D.controls));grid(D.contract,'role');break
+           case 4:grid(D.eda,'split');break
+           case 5:before(block('Recording gaps',D.source_quality));grid(D.quality,'split');break
+           case 6:before('<article>Settings vary regularization C, forest depth, boosting depth or leaf count. Selected = 1 denotes the higher tuning AP within that family.</article>');grid(D.tuning,'model');break
+           case 7:before(block('Bootstrap intervals · 95%',D.uncertainty));grid(D.models,'split',['model','split','pr_auc','average_precision','roc_auc','brier','precision','recall','selected','threshold']);break
+           case 8:case 9:curve(i);break
+           case 10:lab();break
+           case 11:before(block('Score deciles',D.risk_bands));grid(D.lift,'split');break
+           case 12:before('<article><h2>Test recall by segment</h2>'+bars(D.subgroups.filter(r=>r.split==='Test').map(r=>[r.segment,r.recall,'green']))+'</article>');grid(D.subgroups,'dimension',['split','segment','events','recall','recall_low','recall_high','fpr','fnr','selected','members']);break
+           case 13:before('<article><p>Review guide · investigate recall differences above 10 points. Small event counts widen intervals. These diagnostics do not establish fairness.</p>'+jump('See subgroup sizes',12)+'</article>');grid(D.gaps,'metric');break
+           case 14:before('<article>'+jump('Explain a case',15)+'</article>');grid([...D.importance].sort((a,b)=>b.mean_abs_shap-a.mean_abs_shap),'split');break
+           case 15:local();break
+           case 16:before(block('Result counts',D.loss));grid(D.cases.filter(r=>r.outcome[0]==='F'),'outcome');break
+           case 17:grid(D.cases,'split');break
+           case 18:before(block('Deliberate shifts',D.scenarios));grid(D.drift,'status');break
+           case 19:before('<article><h2>Model use · HOLD</h2>'+jump('See open findings',20)+'</article>');grid(D.checks,'status');break
+           case 20:before(block('Mitigations',D.edits));grid(D.actions,'split');break
+           case 21:before(block('Review capacity',D.capacity));grid(D.flags,'slot');break
+           case 22:before(block('Cost totals',D.periods));grid(D.reconciliation,'split');break
+           case 23:v.innerHTML='<article><div class="files"><a class="file primary" href="risk.xlsx" download>Excel workbook ↓<small style="color:white">All reports</small></a>'+Object.entries(D).map(([k,r])=>'<a class="file" href="'+k+'.csv" download>'+k+'.csv ↓<small>'+r.length+' rows</small></a>').join('')+'</div></article>';break
+           }
+           window.scrollTo(0,0)
+          }
+          pages.forEach(([title],i)=>{const label={0:'Summary',2:'Evidence',6:'Models',12:'Accountability',18:'Monitoring'}[i];$('nav').insertAdjacentHTML('beforeend',(label?'<small>'+label+'</small>':'')+jump('<span>'+String(i+1).padStart(2,'0')+'</span>'+title,i))});go(0)
+          </script></html>
+          END_ETL_FILE
+          cat > test_risk.py <<'END_ETL_FILE'
+          """Independent checks on the frozen demonstration and its release decision."""
+
+          import unittest, math
+          from collections import defaultdict
+          from cohort import INPUTS, features
+          from evaluate import study, MODELS, cutoff, wilson, distribution, matrix
+          from train import load
+
+          D = study()
+          import sqlite3
+          from pipeline import save
+
+          with sqlite3.connect(":memory:") as con:
+              save(con, D)
+          cases = {r["member"]: r for r in D["cases"]}
+          evidence = defaultdict(list)
+          for r in D["explanations"]:
+              evidence[r["member"]].append(r)
+
+
+          class Audit(unittest.TestCase):
+              def test_contract(self):
+                  self.assertEqual(len(set(INPUTS)), 10)
+                  self.assertFalse(set(INPUTS) & set(cases[next(iter(cases))]))
+                  self.assertEqual(len(cases), 6000)
+                  self.assertEqual(len(evidence), 96)
+                  self.assertEqual(sum(r["members"] for r in D["cohorts"]), 20000)
+
+              def test_invalid_history(self):
+                  rows = [
+                      dict(
+                          member="a", month=f"2023-{i:02}", paid=i, visits=0, ed=0, ip=0, rx=None
+                      )
+                      for i in range(1, 13)
+                  ]
+                  self.assertEqual(features(rows, 2024)["paid_3m"], 33)
+                  self.assertEqual(features(rows, 2024)["rx_gaps"], 12)
+                  for bad in [
+                      rows[:-1],
+                      rows[::-1],
+                      rows[:-1] + [dict(rows[-1], member="b")],
+                      rows[:-1] + [dict(rows[-1], month="2024-01")],
+                  ]:
+                      self.assertRaises(ValueError, features, bad, 2024)
+
+              def test_policy(self):
+                  breaches = {r["check_id"] for r in D["checks"] if r["observed"] > r["maximum"]}
+                  self.assertEqual(breaches, {r["check_id"] for r in D["actions"]})
+                  self.assertEqual(
+                      breaches, {r["check_id"] for r in D["checks"] if r["status"] == "Hold"}
+                  )
+                  self.assertEqual(len(breaches), 5)
+                  self.assertEqual(sum(r["slot"] == "Overflow" for r in D["flags"]), 150)
+
+              def test_locked(self):
+                  cal = load()["scores"][:3000]
+                  self.assertTrue(all(r["member"].startswith("S2023-") for r in cal))
+                  for k in MODELS:
+                      cut = cutoff(cal, k)
+                      self.assertLessEqual(sum(r[k] >= cut for r in cal), 450)
+                      self.assertEqual(
+                          {r["threshold"] for r in D["models"] if r["model"] == k}, {cut}
+                      )
+
+              def test_boundaries(self):
+                  self.assertEqual(wilson(0, 0), (None, None))
+                  self.assertIsNone(matrix([], "score", 0.5)["precision"])
+                  a = [dict(v=1)] * 20
+                  self.assertEqual(distribution(a, a, "v")[0]["psi"], 0)
+                  self.assertGreater(distribution(a, [dict(v=2)] * 20, "v")[0]["psi"], 0.2)
+
+              def test_reconcile(self):
+                  for m in D["models"]:
+                      rs = [r for r in cases.values() if r["split"] == m["split"]]
+                      for label, a, b in [("tp", 1, 1), ("tn", 0, 0), ("fp", 1, 0), ("fn", 0, 1)]:
+                          self.assertEqual(
+                              m[label],
+                              sum(
+                                  (r[m["model"]] >= m["threshold"]) == a and r["actual"] == b
+                                  for r in rs
+                              ),
+                          )
+                      self.assertAlmostEqual(
+                          m["brier"],
+                          sum((r[m["model"]] - r["actual"]) ** 2 for r in rs) / len(rs),
+                          5,
+                      )
+
+              def test_bi(self):
+                  for g in D["reconciliation"]:
+                      rows = [
+                          r
+                          for r in D["bi"]
+                          if (r["market"], r["split"]) == (g["market"], g["split"])
+                      ]
+                      self.assertEqual(len(rows), g["members"])
+                      for k in ["paid_usd", "events", "flagged", "missed", "hits"]:
+                          self.assertEqual(
+                              sum(r[k] for r in rows), g["true_positive" if k == "hits" else k]
+                          )
+
+
+          def check_case(self, key):
+              r = cases[key]
+              self.assertEqual(r["actual"], int(r["future_cost"] >= 15000))
+              self.assertEqual(r["flag"], int(r["Calibrated"] >= 0.149448))
+              self.assertEqual(
+                  r["outcome"],
+                  ("T" if r["actual"] == r["flag"] else "F") + ("P" if r["flag"] else "N"),
+              )
+              self.assertTrue(all(0 <= r[k] <= 1 for k in MODELS))
+              self.assertEqual(r["split"], "Test" if key.startswith("S2024-") else "Monitor")
+              if key in evidence:
+                  rs = evidence[key]
+                  self.assertEqual(set(INPUTS), {x["feature"] for x in rs})
+                  self.assertAlmostEqual(
+                      1 / (1 + math.exp(-rs[0]["base"] - sum(x["shap"] for x in rs))),
+                      r["XGBoost"],
+                      4,
+                  )
+
+
+          for key in cases:
+              setattr(
+                  Audit, "test_" + key.replace("-", "_"), lambda self, k=key: check_case(self, k)
+              )
+          END_ETL_FILE
+          cat > train.py <<'END_ETL_FILE'
+          """Fit, select, calibrate and export an auditable score snapshot."""
+
+          import gzip, json, sys, os
+
+          for key in ["OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"]:
+              os.environ[key] = "1"
+          from cohort import generate, ROOT, INPUTS
+          import numpy as np
+          from sklearn.linear_model import LogisticRegression
+          from sklearn.ensemble import RandomForestClassifier
+          from sklearn.pipeline import make_pipeline
+          from sklearn.preprocessing import StandardScaler
+          from sklearn.metrics import average_precision_score
+          from xgboost import XGBClassifier, DMatrix
+          from lightgbm import LGBMClassifier
+
+          SNAP = ROOT / "scores.json.gz"
+
+
+          def train():
+              rows, _, _ = generate()
+
+              def sample(part):
+                  sub = [r for r in rows if r["split"] == part]
+                  return np.array([[r[k] for k in INPUTS] for r in sub]), np.array(
+                      [r["actual"] for r in sub]
+                  )
+
+              x, y = sample("Train")
+              vx, vy = sample("Tune")
+              cx, cy = sample("Calibrate")
+              models = {
+                  "Logistic": (
+                      [0.01, 1],
+                      lambda c: make_pipeline(
+                          StandardScaler(),
+                          LogisticRegression(C=c, solver="liblinear", random_state=8),
+                      ),
+                  ),
+                  "Forest": (
+                      [4, 8],
+                      lambda depth: RandomForestClassifier(
+                          n_estimators=70,
+                          max_depth=depth,
+                          min_samples_leaf=20,
+                          random_state=8,
+                          n_jobs=1,
+                      ),
+                  ),
+                  "XGBoost": (
+                      [2, 4],
+                      lambda depth: XGBClassifier(
+                          max_depth=depth,
+                          n_estimators=65,
+                          learning_rate=0.07,
+                          tree_method="hist",
+                          random_state=8,
+                          n_jobs=1,
+                      ),
+                  ),
+                  "LightGBM": (
+                      [7, 15],
+                      lambda leaves: LGBMClassifier(
+                          num_leaves=leaves,
+                          n_estimators=65,
+                          learning_rate=0.07,
+                          verbosity=-1,
+                          deterministic=True,
+                          force_col_wise=True,
+                          n_jobs=1,
+                          random_state=8,
+                      ),
+                  ),
+              }
+              fitted = {}
+              tuning = []
+
+              def pred(m, z):
+                  return (
+                      m.booster_.predict(z, num_threads=1)
+                      if hasattr(m, "booster_")
+                      else m.predict_proba(z)[:, 1]
+                  )
+
+              for k, (settings, factory) in models.items():
+                  ranked = []
+                  for q in settings:
+                      model = factory(q).fit(x, y)
+                      ap = float(average_precision_score(vy, pred(model, vx)))
+                      ranked.append((ap, q, model))
+                  _, opt, fitted[k] = max(ranked, key=lambda r: r[0])
+                  for ap, q, _ in ranked:
+                      tuning.append(
+                          dict(
+                              model=k,
+                              setting=str(q),
+                              tune_ap=round(ap, 6),
+                              selected=int(q == opt),
+                          )
+                      )
+              tree = fitted["XGBoost"]
+
+              def margin(z):
+                  return tree.predict(z, output_margin=True).reshape(-1, 1)
+
+              cal = LogisticRegression(C=10, random_state=8).fit(margin(cx), cy)
+              export = []
+              for split in ("Calibrate", "Test", "Monitor"):
+                  z, _ = sample(split)
+                  raw = {k: pred(m, z) for k, m in fitted.items()}
+                  raw["Calibrated"] = cal.predict_proba(margin(z))[:, 1]
+                  contrib = tree.get_booster().predict(DMatrix(z), pred_contribs=True)
+                  assert np.allclose(contrib.sum(axis=1), margin(z).ravel(), atol=1e-4)
+                  for i, row in enumerate(r for r in rows if r["split"] == split):
+                      export.append(
+                          dict(
+                              member=row["member"],
+                              **{k: round(float(v[i]), 6) for k, v in raw.items()},
+                              shap=[round(float(q), 6) for q in contrib[i]]
+                          )
+                      )
+              return dict(
+                  scores=export,
+                  tuning=tuning,
+                  slope=round(float(cal.coef_[0, 0]), 8),
+                  intercept=round(float(cal.intercept_[0]), 8),
+              )
+
+
+          def load():
+              return json.loads(gzip.decompress(SNAP.read_bytes()))
+
+
+          if __name__ == "__main__":
+              d = train()
+              if "--check" in sys.argv:
+                  old = load()
+                  assert len(old["scores"]) == len(d["scores"])
+                  assert [(x["model"], x["setting"], x["selected"]) for x in old["tuning"]] == [
+                      (x["model"], x["setting"], x["selected"]) for x in d["tuning"]
+                  ]
+                  for model in ["Logistic", "Forest", "XGBoost", "LightGBM", "Calibrated"]:
+                      delta = np.abs(
+                          np.array([r[model] for r in d["scores"]])
+                          - np.array([r[model] for r in old["scores"]])
+                      )
+                      print(model, delta.mean(), delta.max())
+                      assert delta.mean() < 0.002 and delta.max() < 0.05
+              else:
+                  SNAP.write_bytes(
+                      gzip.compress(json.dumps(d, separators=(",", ":")).encode(), mtime=0)
+                  )
+                  print(d["tuning"])
+          END_ETL_FILE
+          cat > verify.py <<'END_ETL_FILE'
+          """Reconstruct data independently and compare database, workbook and static files."""
+
+          from pipeline import DB, SITE, study, save, render, closing, sqlite3, Path
+          import tempfile, sys
+          from openpyxl import load_workbook
+
+
+          def cells(path):
+              book = load_workbook(path, read_only=True)
+              try:
+                  return {s.title: list(s.values) for s in book}
+              finally:
+                  book.close()
+
+
+          def verify(site):
+              data = study()
+              with closing(sqlite3.connect(":memory:")) as db:
+                  save(db, data)
+              with closing(sqlite3.connect(DB.as_uri() + "?mode=ro", uri=True)) as conn:
+                  assert conn.execute("pragma integrity_check").fetchone() == ("ok",)
+                  for k, rows in data.items():
+                      if k != "reconciliation":
+                          assert conn.execute(
+                              'select * from "' + k + '" order by rowid'
+                          ).fetchall() == [tuple(r.values()) for r in rows], k
+              with tempfile.TemporaryDirectory() as tmp:
+                  folder = Path(tmp)
+                  render(data, folder)
+                  assert {f.name for f in site.iterdir()} == {f.name for f in folder.iterdir()}
+                  for f in folder.iterdir():
+                      if f.suffix == ".xlsx":
+                          assert cells(f) == cells(site / f.name)
+                      else:
+                          assert f.read_bytes() == (site / f.name).read_bytes(), f.name
+              print("Verified SQLite, workbook cells, CSV and dashboard.")
+
+
+          if __name__ == "__main__":
+              verify(Path(sys.argv[1]) if len(sys.argv) > 1 else SITE)
+          END_ETL_FILE
+          cat > sql/reconcile.sql <<'END_ETL_FILE'
+          SELECT split,market,count(*) members,sum(actual) events,sum(flag) flagged,
+          sum(actual*flag) true_positive,sum((1-actual)*flag) false_positive,
+          sum(actual*(1-flag)) missed,sum(future_cost) paid_usd
+          FROM cases GROUP BY split,market ORDER BY split,market
+          END_ETL_FILE
+          cat > sql/validation.sql <<'END_ETL_FILE'
+          SELECT split,COUNT(*) members,SUM(flag) selected,SUM(actual) events,
+          SUM(CASE WHEN outcome='FP' THEN 1 ELSE 0 END) fp,
+          SUM(CASE WHEN outcome='FN' THEN 1 ELSE 0 END) fn
+          FROM cases GROUP BY split ORDER BY split
+          END_ETL_FILE
+          cat > Dockerfile <<'END_ETL_FILE'
+          FROM python:3.12-slim
+          WORKDIR /app
+          RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 && rm -rf /var/lib/apt/lists/*
+          COPY requirements.txt .
+          RUN pip install --no-cache-dir -r requirements.txt duckdb==1.4.3 fastapi uvicorn httpx "psycopg[binary]"
+          COPY *.py scores.json.gz template.html ./
+          COPY sql ./sql
+          CMD ["sh","-ec","python pipeline.py && python verify.py && python advanced.py"]
+          END_ETL_FILE
+          cat > .dockerignore <<'END_ETL_FILE'
+          work
+          .git
+          docs
+          __pycache__
+          .venv
+          .env
+          END_ETL_FILE
+          cat > .gitignore <<'END_ETL_FILE'
+          work/
+          __pycache__/
+          *.db
+          .venv/
+          END_ETL_FILE
+          cat > .gitattributes <<'END_ETL_FILE'
+          * text=auto eol=lf
+          *.xlsx binary
+          *.png binary
+          *.gz binary
+          END_ETL_FILE
+      - name: Verify the study and capture the dashboard
+        run: |
+          python -m pip install -r requirements.txt
+          python train.py
+          python -m unittest
+          python pipeline.py
+          python verify.py
+          python -m pip install playwright
+          python -m playwright install --with-deps chromium
+          python smoke.py --capture
+      - name: Publish tested project files
+        run: |
+          git add BI.md MODEL_CARD.md Measures.dax PowerQuery.pq README.md RUNBOOK.md Tableau.txt advanced.py api.py cohort.py compose.yaml evaluate.py online.py pipeline.py requirements.txt smoke.py template.html test_risk.py train.py verify.py sql/reconcile.sql sql/validation.sql Dockerfile .dockerignore .gitignore .gitattributes docs overview.png scores.json.gz
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Publish synthetic cost study, model diagnostics and governance review"
+          git push origin HEAD:main
