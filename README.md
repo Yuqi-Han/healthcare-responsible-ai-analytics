@@ -1,10 +1,36 @@
 # Healthcare Risk Prediction, Model Risk Management & Responsible AI Governance
 
+[Yuqi Han](https://github.com/Yuqi-Han) · **08 / Model governance** · Synthetic study · [Read-only demo](https://yuqi-han.github.io/healthcare-responsible-ai-analytics/)
+
 [Explore the dashboard](https://yuqi-han.github.io/healthcare-responsible-ai-analytics/) · [Download Excel](https://yuqi-han.github.io/healthcare-responsible-ai-analytics/risk.xlsx) · [Model card](MODEL_CARD.md) · [Methods](REVIEW.md) · [Reproduce](RUNBOOK.md) · [BI kit](BI.md)
 
 **The pharmacy feed was repaired. Why is the model still on hold?** Restoring missing records improved calibration, but the same threshold now sends 785 cases to a team with 450 slots. Two subgroup findings and the workload finding remain open in the simulation.
 
+## Dashboard walkthrough
+
+Compare **Calibration**, **Subgroups** and **Staffing lab**. After repair, 785 cases compete for 450 review slots. A threshold change affects who gets reviewed.
+
+[![Responsible AI walkthrough, with numbered steps and captions](https://raw.githubusercontent.com/Yuqi-Han/Yuqi-Han/main/assets/p8.gif)](https://yuqi-han.github.io/healthcare-responsible-ai-analytics/)
+
+<details>
+<summary>Static preview</summary>
+
 ![V2 review decision, capacity and observed outcomes](overview.png)
+
+</details>
+
+### Decision flow
+
+```mermaid
+flowchart TD
+    A["Pharmacy feed"] --> C["Calibration and subgroup checks"]
+    B["Outcome history"] --> C
+    C --> D{"Review capacity"}
+    D -->|Review| E["Hold and retest"]
+    D -->|Pass| F["Consider approval"]
+    E -->|Reassess| C
+```
+
 
 ## Three decisions to explore
 
@@ -22,3 +48,9 @@
 4. Inspect the [registry](docs/inventory.csv), [incident history](docs/events_log.csv), [retest decisions](docs/verdict.csv) and [release manifest](docs/manifest.csv). Windows, Linux and container checks precede publication of the static site.
 
 **Scope** — Independent synthetic portfolio study by Yuqi Han. All roles, tickets, policies, review costs and decisions are simulated. Cost cannot measure clinical need. Never use this material for care, eligibility, outreach, coverage or payment decisions. No employer records or external scoring service are involved.
+
+---
+
+**Related studies** · [AI privacy](https://github.com/Yuqi-Han/ai-privacy-governance-monitoring) · [Medicare](https://github.com/Yuqi-Han/cms-medicare-healthcare-analytics) · [Lakehouse](https://github.com/Yuqi-Han/healthcare-cloud-data-platform)
+
+[Back to Yuqi Han’s portfolio](https://github.com/Yuqi-Han)
